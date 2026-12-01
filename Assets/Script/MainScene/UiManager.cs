@@ -55,6 +55,6 @@ public class UiManager : MonoBehaviour
     public void BackToMenu()
     {
         Time.timeScale = 1;
-        SceneManager.LoadScene("menu");
+        SceneManager.LoadScene(0);
     }
 }
