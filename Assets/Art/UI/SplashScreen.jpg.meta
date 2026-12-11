@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 76e1f41a4c6465f4ea57ff5977843ebe
+guid: 09c26558a2e66654e9062e2846f11b3f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2506635200229987476
-    second: Nahida Silhouette_0
+      213: 6041058619873505230
+    second: 20261211_105310_0
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -98,7 +98,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Nahida Silhouette_0
+      name: 20261211_105310_0
       rect:
         serializedVersion: 2
         x: 0
@@ -112,8 +112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 494d2331f6b59c220800000000000000
-      internalID: 2506635200229987476
+      spriteID: ecf2fd0dec626d350800000000000000
+      internalID: 6041058619873505230
       vertices: []
       indices: 
       edges: []
@@ -128,7 +128,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      20261211_105310_0: 6041058619873505230
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
