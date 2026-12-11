@@ -128,7 +128,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Nahida Silhouette_0: 2506635200229987476
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

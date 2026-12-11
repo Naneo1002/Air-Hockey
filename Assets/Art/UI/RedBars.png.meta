@@ -128,7 +128,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      RedBars_0: 9080100463068007068
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
