@@ -24,19 +24,19 @@ public static class RiftMenuBuilder
     const string SfxDir = "Assets/Casual Game Sounds U6/CasualGameSounds/";
 
     // Palet diambil dari splash art.
-    static readonly Color Ink = Hex("0A1024");
-    static readonly Color Cyan = Hex("3EC6E0");
-    static readonly Color Red = Hex("E8594A");
-    static readonly Color Navy = Hex("2E5296");
-    static readonly Color NavyDark = Hex("162A52");
-    static readonly Color Gold = Hex("FFCE40");
-    static readonly Color Green = Hex("5BD17A");
-    static readonly Color Purple = Hex("9B6BFF");
-    static readonly Color TextSoft = Hex("C9D8F2");
+    internal static readonly Color Ink = Hex("0A1024");
+    internal static readonly Color Cyan = Hex("3EC6E0");
+    internal static readonly Color Red = Hex("E8594A");
+    internal static readonly Color Navy = Hex("2E5296");
+    internal static readonly Color NavyDark = Hex("162A52");
+    internal static readonly Color Gold = Hex("FFCE40");
+    internal static readonly Color Green = Hex("5BD17A");
+    internal static readonly Color Purple = Hex("9B6BFF");
+    internal static readonly Color TextSoft = Hex("C9D8F2");
 
-    static Sprite sButton, sCard, sPanel, sPill, sPillFill, sBox, sCheck, sGlow, sSpark, sGradient, sVignette;
-    static TMP_FontAsset font;
-    static Material fontMat;
+    internal static Sprite sButton, sCard, sPanel, sPill, sPillFill, sBox, sCheck, sGlow, sSpark, sGradient, sVignette;
+    internal static TMP_FontAsset font;
+    internal static Material fontMat;
 
     [MenuItem("Rift Hockey/Build Main Menu UI")]
     public static void Build()
@@ -76,7 +76,16 @@ public static class RiftMenuBuilder
 
     // ------------------------------------------------------------------ assets
 
-    static void ImportSprites()
+    // Dipakai juga oleh RiftHudBuilder.
+    internal static void PrepareAssets()
+    {
+        ImportSprites();
+        LoadSprites();
+        font = GetOrCreateFont();
+        fontMat = GetOrCreateOutlineMaterial(font);
+    }
+
+    internal static void ImportSprites()
     {
         AssetDatabase.Refresh();
         var borders = new Dictionary<string, Vector4>
@@ -88,7 +97,7 @@ public static class RiftMenuBuilder
             { "ui_pill_fill", new Vector4(20, 20, 20, 20) },
             { "ui_box", new Vector4(22, 22, 22, 22) },
         };
-        string[] names = { "ui_button", "ui_card", "ui_panel", "ui_pill", "ui_pill_fill", "ui_box", "ui_check", "ui_glow", "ui_spark", "ui_gradient", "ui_vignette", "ui_stripes" };
+        string[] names = { "ui_button", "ui_card", "ui_panel", "ui_pill", "ui_pill_fill", "ui_box", "ui_check", "ui_glow", "ui_spark", "ui_gradient", "ui_vignette", "ui_stripes", "ui_heart", "ui_circle" };
         foreach (var n in names)
         {
             string path = ArtDir + n + ".png";
@@ -121,14 +130,14 @@ public static class RiftMenuBuilder
         }
     }
 
-    static void LoadSprites()
+    internal static void LoadSprites()
     {
         sButton = L("ui_button"); sCard = L("ui_card"); sPanel = L("ui_panel");
         sPill = L("ui_pill"); sPillFill = L("ui_pill_fill"); sBox = L("ui_box"); sCheck = L("ui_check");
         sGlow = L("ui_glow"); sSpark = L("ui_spark"); sGradient = L("ui_gradient"); sVignette = L("ui_vignette");
     }
 
-    static Sprite LargestSprite(string path)
+    internal static Sprite LargestSprite(string path)
     {
         Sprite best = null;
         foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
@@ -136,9 +145,9 @@ public static class RiftMenuBuilder
         return best;
     }
 
-    static Sprite L(string n) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + n + ".png");
+    internal static Sprite L(string n) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + n + ".png");
 
-    static TMP_FontAsset GetOrCreateFont()
+    internal static TMP_FontAsset GetOrCreateFont()
     {
         var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
         if (existing) return existing;
@@ -175,7 +184,7 @@ public static class RiftMenuBuilder
         }
     }
 
-    static Material GetOrCreateOutlineMaterial(TMP_FontAsset fa)
+    internal static Material GetOrCreateOutlineMaterial(TMP_FontAsset fa)
     {
         if (fa == null) return null;
         var mat = AssetDatabase.LoadAssetAtPath<Material>(FontMatPath);
@@ -200,7 +209,7 @@ public static class RiftMenuBuilder
         return mat;
     }
 
-    static void EnsureEventSystem()
+    internal static void EnsureEventSystem()
     {
         var es = Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
         if (es == null)
@@ -219,7 +228,7 @@ public static class RiftMenuBuilder
 
     // ------------------------------------------------------------------ layout
 
-    static void BuildUI()
+    internal static void BuildUI()
     {
         // Controller + audio
         var controllerGo = new GameObject("MenuController", typeof(AudioSource), typeof(MenuAudio), typeof(MainMenu));
@@ -398,7 +407,7 @@ public static class RiftMenuBuilder
 
     // ------------------------------------------------------------------ helpers
 
-    static DifficultyCard Card(Transform parent, MainMenu menu, AiScript.Difficulty d, string name, Color color, int level, float x,
+    internal static DifficultyCard Card(Transform parent, MainMenu menu, AiScript.Difficulty d, string name, Color color, int level, float x,
         string desc, float speed, float reaction, float accuracy)
     {
         var rt = New(name + "Card", parent);
@@ -452,7 +461,7 @@ public static class RiftMenuBuilder
         return card;
     }
 
-    static RectTransform StatBar(Transform parent, string label, float y, Color color)
+    internal static RectTransform StatBar(Transform parent, string label, float y, Color color)
     {
         var l = New(label + "Label", parent);
         Anchor(l, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(-95, y), new Vector2(170, 40));
@@ -470,7 +479,7 @@ public static class RiftMenuBuilder
         return fill.rectTransform;
     }
 
-    static Slider SliderUI(Transform parent, Vector2 pos, Vector2 size)
+    internal static Slider SliderUI(Transform parent, Vector2 pos, Vector2 size)
     {
         var rt = New("VolumeSlider", parent);
         Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
@@ -498,7 +507,7 @@ public static class RiftMenuBuilder
         return s;
     }
 
-    static Toggle ToggleUI(Transform parent, Vector2 pos)
+    internal static Toggle ToggleUI(Transform parent, Vector2 pos)
     {
         var rt = New("FullscreenToggle", parent);
         Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(76, 76));
@@ -516,34 +525,34 @@ public static class RiftMenuBuilder
         return t;
     }
 
-    static void Label(Transform parent, string text, Vector2 pos)
+    internal static void Label(Transform parent, string text, Vector2 pos)
     {
         var rt = New(text.Replace(" ", "") + "Label", parent);
         Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0.5f), pos, new Vector2(360, 60));
         Txt(rt, text, 42, Color.white, true, TextAlignmentOptions.Left);
     }
 
-    static RectTransform Panel(Transform parent, Vector2 size)
+    internal static RectTransform Panel(Transform parent, Vector2 size)
     {
         var p = Img(New("Panel", parent), sPanel, Color.white, true);
         Anchor(p.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
         return p.rectTransform;
     }
 
-    static void Dim(Transform parent, float alpha)
+    internal static void Dim(Transform parent, float alpha)
     {
         var d = Img(New("Dim", parent), null, new Color(0.02f, 0.04f, 0.1f, alpha), false);
         Stretch(d.rectTransform);
         d.raycastTarget = true; // menahan klik ke layar di belakangnya
     }
 
-    static CanvasGroup MakeScreen(string name, Transform parent)
+    internal static CanvasGroup MakeScreen(string name, Transform parent)
     {
         var rt = Stretch(New(name, parent));
         return rt.gameObject.AddComponent<CanvasGroup>();
     }
 
-    static Button Btn(Transform parent, string name, string label, Color color, Vector2 size, float fontSize, MenuButtonFx.ClickSound sound)
+    internal static Button Btn(Transform parent, string name, string label, Color color, Vector2 size, float fontSize, MenuButtonFx.ClickSound sound)
     {
         var img = Img(New(name, parent), sButton, color, true);
         img.rectTransform.sizeDelta = size;
@@ -557,7 +566,7 @@ public static class RiftMenuBuilder
         return b;
     }
 
-    static ColorBlock Colors()
+    internal static ColorBlock Colors()
     {
         var c = ColorBlock.defaultColorBlock;
         c.normalColor = new Color(0.9f, 0.9f, 0.9f, 1f);
@@ -569,7 +578,7 @@ public static class RiftMenuBuilder
         return c;
     }
 
-    static TextMeshProUGUI Txt(RectTransform rt, string text, float size, Color color, bool outline = true,
+    internal static TextMeshProUGUI Txt(RectTransform rt, string text, float size, Color color, bool outline = true,
         TextAlignmentOptions align = TextAlignmentOptions.Center)
     {
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
@@ -585,7 +594,7 @@ public static class RiftMenuBuilder
         return t;
     }
 
-    static Image Img(RectTransform rt, Sprite sprite, Color color, bool sliced)
+    internal static Image Img(RectTransform rt, Sprite sprite, Color color, bool sliced)
     {
         var i = rt.gameObject.AddComponent<Image>();
         i.sprite = sprite;
@@ -594,7 +603,7 @@ public static class RiftMenuBuilder
         return i;
     }
 
-    static RectTransform New(string name, Transform parent)
+    internal static RectTransform New(string name, Transform parent)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.layer = 5;
@@ -602,20 +611,20 @@ public static class RiftMenuBuilder
         return (RectTransform)go.transform;
     }
 
-    static RectTransform Stretch(RectTransform rt, float left = 0, float bottom = 0, float right = 0, float top = 0)
+    internal static RectTransform Stretch(RectTransform rt, float left = 0, float bottom = 0, float right = 0, float top = 0)
     {
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(0.5f, 0.5f);
         rt.offsetMin = new Vector2(left, bottom); rt.offsetMax = new Vector2(-right, -top);
         return rt;
     }
 
-    static void Anchor(RectTransform rt, Vector2 min, Vector2 max, Vector2 pivot, Vector2 pos, Vector2 size)
+    internal static void Anchor(RectTransform rt, Vector2 min, Vector2 max, Vector2 pivot, Vector2 pos, Vector2 size)
     {
         rt.anchorMin = min; rt.anchorMax = max; rt.pivot = pivot;
         rt.sizeDelta = size; rt.anchoredPosition = pos;
     }
 
-    static AudioClip Sfx(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(SfxDir + n + ".wav");
+    internal static AudioClip Sfx(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(SfxDir + n + ".wav");
 
-    static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
+    internal static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
 }
