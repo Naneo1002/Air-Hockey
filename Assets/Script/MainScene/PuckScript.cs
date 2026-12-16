@@ -12,12 +12,19 @@ public class PuckScript : MonoBehaviour
     public float MaxSpeed = 12f;
     [Tooltip("Kecepatan minimum puck saat sedang bergerak (unit/detik).")]
     public float MinSpeed = 3f;
+    [Tooltip("Kecepatan minimum puck menjauhi dinding setelah memantul (unit/detik). Mencegah puck menempel dan meluncur di sepanjang dinding.")]
+    public float MinWallBounceSpeed = 2.5f;
+    [Tooltip("Bounciness dinding jika collider dinding tidak punya Physics Material 2D.")]
+    public float DefaultWallBounciness = 0.85f;
     public AudioManager audioManager;
     private Rigidbody2D rb;
+    private Vector2 lastVelocity;
     // Start is called before the first frame update
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        // Interpolasi visual saja (tidak mengubah fisika/pantulan): puck tampak halus di layar > 100 Hz.
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         WasGoal = false;
     }
 
@@ -25,14 +32,14 @@ public class PuckScript : MonoBehaviour
     {
         if (!WasGoal)
         {
-            if (other.tag == "AiGoal")
+            if (other.CompareTag("AiGoal"))
             {
                 ScoreScriptInstance.Increment(ScoreScript.Score.PlayerScore);
                 WasGoal = true;
                 audioManager.PlayGoal();
                 StartCoroutine(ResetPuck(false));
             }
-            else if (other.tag == "PlayerGoal")
+            else if (other.CompareTag("PlayerGoal"))
             {
                 ScoreScriptInstance.Increment(ScoreScript.Score.AiScore);
                 WasGoal = true;
@@ -45,6 +52,64 @@ public class PuckScript : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D collision)
     {
         audioManager.PlayPuckCollision();
+        if (IsWall(collision))
+        {
+            BounceOffWall(collision, true);
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        // Puck yang masih menyentuh dinding (misalnya ditekan striker ke dinding) didorong keluar.
+        if (IsWall(collision))
+        {
+            BounceOffWall(collision, false);
+        }
+    }
+
+    // Dinding = collider padat yang bukan striker pemain atau AI (termasuk bumper).
+    private static bool IsWall(Collision2D collision)
+    {
+        GameObject other = collision.gameObject;
+        return !collision.collider.isTrigger
+            && !other.TryGetComponent<PlayerMovement>(out _)
+            && !other.TryGetComponent<AiScript>(out _);
+    }
+
+    private void BounceOffWall(Collision2D collision, bool isFirstContact)
+    {
+        if (WasGoal || collision.contactCount == 0) return;
+
+        ContactPoint2D contact = collision.GetContact(0);
+        Vector2 normal = contact.normal;
+        // Pastikan normal mengarah dari dinding ke puck.
+        if (Vector2.Dot(normal, rb.position - contact.point) < 0f)
+        {
+            normal = -normal;
+        }
+
+        Vector2 velocity = rb.velocity;
+        if (isFirstContact)
+        {
+            // Pantulan manual dari kecepatan sebelum tumbukan, karena Unity tidak memantulkan
+            // tumbukan pelan (di bawah Velocity Threshold) sehingga puck meluncur di dinding.
+            float incoming = Vector2.Dot(lastVelocity, normal);
+            if (incoming < 0f)
+            {
+                PhysicsMaterial2D material = collision.collider.sharedMaterial;
+                float bounciness = material != null ? material.bounciness : DefaultWallBounciness;
+                Vector2 tangent = lastVelocity - incoming * normal;
+                velocity = tangent + normal * (-incoming * bounciness);
+            }
+        }
+
+        float outward = Vector2.Dot(velocity, normal);
+        if (outward < MinWallBounceSpeed)
+        {
+            velocity += normal * (MinWallBounceSpeed - outward);
+        }
+        rb.velocity = Vector2.ClampMagnitude(velocity, MaxSpeed);
+        lastVelocity = rb.velocity;
     }
 
     private IEnumerator ResetPuck(bool didAiScore)
@@ -64,6 +129,7 @@ public class PuckScript : MonoBehaviour
     public void CenterPuck()
     {
         rb.velocity = rb.position = Vector2.zero;
+        lastVelocity = Vector2.zero;
     }
 
     private void FixedUpdate()
@@ -76,5 +142,6 @@ public class PuckScript : MonoBehaviour
             velocity = velocity / speed * MinSpeed;
         }
         rb.velocity = velocity;
+        lastVelocity = velocity;
     }
 }

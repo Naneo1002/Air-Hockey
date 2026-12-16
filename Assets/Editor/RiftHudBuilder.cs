@@ -2,25 +2,26 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using B = RiftMenuBuilder;
 
 // Menyusun HUD pertandingan di scene "main".
-// Jalankan dari menu Unity: Rift Hockey > Build Match HUD.
+// Jalankan dari menu Unity: Rift Hockey > Build All UI (atau Build Match HUD untuk HUD saja).
 // - CanvasGame lama tidak dihapus: di-rename "OLD_CanvasGame" dan dinonaktifkan.
 // - ScoreScript.AiScoreTxt / PlayerScoreTxt dan UiManager.CanvasGame diarahkan ke HUD baru,
 //   jadi script gameplay tidak perlu diubah.
 // - Aman dijalankan berulang: "MatchHUD" hasil build sebelumnya akan diganti.
 public static class RiftHudBuilder
 {
-    const string ScenePath = "Assets/Scenes/main.unity";
-    const string PlayerSpritePath = "Assets/Art/PlayerRed.png";
-    const string AiSpritePath = "Assets/Art/PlayerBlue.png";
+    internal const string ScenePath = "Assets/Scenes/main.unity";
+    const string PlayerSpritePath = B.PlayerRedPath;
+    const string AiSpritePath = B.PlayerBluePath;
 
     static readonly Color PlayerColor = B.Hex("E8594A");
     static readonly Color AiColor = B.Hex("3E96FF");
 
-    [MenuItem("Rift Hockey/Build Match HUD")]
+    [MenuItem("Rift Hockey/Build Match HUD", false, 21)]
     public static void Build()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -32,15 +33,21 @@ public static class RiftHudBuilder
 
         B.PrepareAssets();
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        string result = BuildInScene(scene);
+        if (result.Contains("GAGAL")) { EditorUtility.DisplayDialog("Build Match HUD", result, "OK"); return; }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Rift Hockey] " + result + "\nFont: " + B.FontStatus);
+    }
 
+    // Menyusun HUD di scene main yang sudah terbuka. Tidak menyimpan scene (dipakai juga oleh Build All UI).
+    internal static string BuildInScene(Scene scene)
+    {
         var score = Object.FindFirstObjectByType<ScoreScript>(FindObjectsInactive.Include);
         var ui = Object.FindFirstObjectByType<UiManager>(FindObjectsInactive.Include);
         var ai = Object.FindFirstObjectByType<AiScript>(FindObjectsInactive.Include);
         if (score == null || ui == null)
-        {
-            EditorUtility.DisplayDialog("Build Match HUD", "ScoreScript atau UiManager tidak ditemukan di scene main.", "OK");
-            return;
-        }
+            return "Match HUD: GAGAL, ScoreScript atau UiManager tidak ditemukan di scene main.";
 
         foreach (var existing in scene.GetRootGameObjects())
             if (existing.name == "MatchHUD") Object.DestroyImmediate(existing);
@@ -52,16 +59,7 @@ public static class RiftHudBuilder
         }
 
         // Canvas
-        var canvasGo = new GameObject("MatchHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.layer = 5;
-        var canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-        var scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        var canvasGo = B.NewCanvas("MatchHUD", 10);
         var root = canvasGo.transform;
 
         var hud = canvasGo.AddComponent<MatchHud>();
@@ -99,10 +97,8 @@ public static class RiftHudBuilder
         ui.CanvasGame = canvasGo;
         EditorUtility.SetDirty(ui);
 
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
         Selection.activeGameObject = canvasGo;
-        Debug.Log("[Rift Hockey] Match HUD selesai dibuat di scene main.");
+        return "Match HUD: OK";
     }
 
     static HealthPanel Panel(Transform parent, string name, Vector2 corner, Vector2 offset, Color color, Sprite portrait,

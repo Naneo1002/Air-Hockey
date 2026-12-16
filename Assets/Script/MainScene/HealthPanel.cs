@@ -24,6 +24,7 @@ public class HealthPanel : MonoBehaviour
     private int health = -1;
     private float shake, flash;
     private Vector2 shakeBase;
+    private bool dirty = true;
 
     void Awake()
     {
@@ -50,6 +51,7 @@ public class HealthPanel : MonoBehaviour
         }
         pop = new float[hearts.Count];
         health = -1;
+        dirty = true;
     }
 
     // animate = true saat HP berkurang karena gol.
@@ -62,11 +64,19 @@ public class HealthPanel : MonoBehaviour
             flash = 1f;
         }
         health = value;
+        dirty = true;
         if (HealthText) HealthText.text = Mathf.Max(0, value).ToString();
     }
 
     void Update()
     {
+        // Hanya tulis ke UI saat ada animasi; kalau diam, Canvas tidak perlu di-rebuild tiap frame.
+        bool beating = health == 1;
+        if (!dirty && !beating && shake <= 0f && flash <= 0f) return;
+        bool animating = beating;
+        if (pop != null) foreach (float v in pop) if (v > 0f) { animating = true; break; }
+        dirty = animating;
+
         float dt = Time.unscaledDeltaTime;
         float t = Time.unscaledTime;
 

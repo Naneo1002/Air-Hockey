@@ -1,27 +1,39 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 // Menyusun ulang UI scene "Main Menu" secara otomatis.
-// Jalankan dari menu Unity: Rift Hockey > Build Main Menu UI.
+// Jalankan dari menu Unity: Rift Hockey > Build All UI (atau Build Main Menu UI untuk scene ini saja).
 // - UI lama tidak dihapus: root Canvas lama di-rename jadi "OLD_..." dan dinonaktifkan.
 // - Aman dijalankan berulang: "MenuCanvas" hasil build sebelumnya akan diganti.
 public static class RiftMenuBuilder
 {
-    const string ScenePath = "Assets/Scenes/Main Menu.unity";
+    internal const string ScenePath = "Assets/Scenes/Main Menu.unity";
     const string ArtDir = "Assets/Art/UI/Menu/";
     const string SplashPath = "Assets/Art/UI/SplashScreen.jpg";
-    const string PuckPath = "Assets/Art/Puck.png";
+    internal const string PuckPath = "Assets/Art/Puck.png";
+    internal const string PlayerRedPath = "Assets/Art/PlayerRed.png";
+    internal const string PlayerBluePath = "Assets/Art/PlayerBlue.png";
     const string FontTtfPath = "Assets/Fonts/LilitaOne-Regular.ttf";
     const string FontAssetPath = "Assets/Fonts/LilitaOne SDF.asset";
     const string FontMatPath = "Assets/Fonts/LilitaOne SDF - Outline.mat";
     const string SfxDir = "Assets/Casual Game Sounds U6/CasualGameSounds/";
+
+    // Pengaturan atlas font (SDF). Padding besar supaya outline tebal tetap rapi.
+    const int FontSamplingSize = 90;
+    const int FontPadding = 14;
+    const int FontAtlasSize = 2048;
 
     // Palet diambil dari splash art.
     internal static readonly Color Ink = Hex("0A1024");
@@ -33,12 +45,15 @@ public static class RiftMenuBuilder
     internal static readonly Color Green = Hex("5BD17A");
     internal static readonly Color Purple = Hex("9B6BFF");
     internal static readonly Color TextSoft = Hex("C9D8F2");
+    internal static readonly Color ChipBg = Hex("0E1B36");
 
-    internal static Sprite sButton, sCard, sPanel, sPill, sPillFill, sBox, sCheck, sGlow, sSpark, sGradient, sVignette;
+    internal static Sprite sButton, sCard, sPanel, sPill, sPillFill, sBox, sCheck, sGlow, sSpark, sGradient, sVignette,
+        sHeart, sCircle, sRays, sRibbon;
     internal static TMP_FontAsset font;
     internal static Material fontMat;
+    internal static string FontStatus = "-";
 
-    [MenuItem("Rift Hockey/Build Main Menu UI")]
+    [MenuItem("Rift Hockey/Build Main Menu UI", false, 20)]
     public static void Build()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -48,11 +63,14 @@ public static class RiftMenuBuilder
                 "Build", "Batal"))
             return;
 
-        ImportSprites();
-        LoadSprites();
-        font = GetOrCreateFont();
-        fontMat = GetOrCreateOutlineMaterial(font);
+        PrepareAssets();
+        string result = BuildScene();
+        Debug.Log("[Rift Hockey] " + result + "\nFont: " + FontStatus);
+    }
 
+    // Membuka scene Main Menu, menyusun UI, lalu menyimpan scene. Tanpa dialog (dipakai juga oleh Build All UI).
+    internal static string BuildScene()
+    {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         foreach (var root in scene.GetRootGameObjects())
@@ -71,12 +89,12 @@ public static class RiftMenuBuilder
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("[Rift Hockey] Main Menu UI selesai dibuat. Tekan Play untuk mencoba.");
+        return "Main Menu: OK";
     }
 
     // ------------------------------------------------------------------ assets
 
-    // Dipakai juga oleh RiftHudBuilder.
+    // Dipakai juga oleh RiftHudBuilder dan RiftResultBuilder.
     internal static void PrepareAssets()
     {
         ImportSprites();
@@ -96,8 +114,13 @@ public static class RiftMenuBuilder
             { "ui_pill", new Vector4(20, 20, 20, 20) },
             { "ui_pill_fill", new Vector4(20, 20, 20, 20) },
             { "ui_box", new Vector4(22, 22, 22, 22) },
+            { "ui_ribbon", new Vector4(140, 32, 140, 24) },
         };
-        string[] names = { "ui_button", "ui_card", "ui_panel", "ui_pill", "ui_pill_fill", "ui_box", "ui_check", "ui_glow", "ui_spark", "ui_gradient", "ui_vignette", "ui_stripes", "ui_heart", "ui_circle" };
+        string[] names =
+        {
+            "ui_button", "ui_card", "ui_panel", "ui_pill", "ui_pill_fill", "ui_box", "ui_check", "ui_glow", "ui_spark",
+            "ui_gradient", "ui_vignette", "ui_stripes", "ui_heart", "ui_circle", "ui_rays", "ui_ribbon",
+        };
         foreach (var n in names)
         {
             string path = ArtDir + n + ".png";
@@ -135,6 +158,7 @@ public static class RiftMenuBuilder
         sButton = L("ui_button"); sCard = L("ui_card"); sPanel = L("ui_panel");
         sPill = L("ui_pill"); sPillFill = L("ui_pill_fill"); sBox = L("ui_box"); sCheck = L("ui_check");
         sGlow = L("ui_glow"); sSpark = L("ui_spark"); sGradient = L("ui_gradient"); sVignette = L("ui_vignette");
+        sHeart = L("ui_heart"); sCircle = L("ui_circle"); sRays = L("ui_rays"); sRibbon = L("ui_ribbon");
     }
 
     internal static Sprite LargestSprite(string path)
@@ -147,62 +171,185 @@ public static class RiftMenuBuilder
 
     internal static Sprite L(string n) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + n + ".png");
 
+    // ------------------------------------------------------------------ font
+
     internal static TMP_FontAsset GetOrCreateFont()
     {
+        // 1. Hasil build sebelumnya.
         var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-        if (existing) return existing;
+        if (IsUsable(existing)) { FontStatus = "Lilita One (sudah ada)"; return existing; }
 
+        // 2. Font asset Lilita yang dibuat manual lewat Window > TextMeshPro > Font Asset Creator.
+        foreach (var guid in AssetDatabase.FindAssets("Lilita t:TMP_FontAsset"))
+        {
+            var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(guid));
+            if (IsUsable(fa)) { FontStatus = "Lilita One (" + fa.name + ")"; return fa; }
+        }
+
+        // 3. Buat baru dari LilitaOne-Regular.ttf.
         var ttf = AssetDatabase.LoadAssetAtPath<Font>(FontTtfPath);
         if (ttf == null)
         {
-            Debug.LogWarning("[Rift Hockey] Font Lilita One tidak ditemukan, memakai font default TMP.");
-            return TMP_Settings.defaultFontAsset;
+            Debug.LogWarning("[Rift Hockey] " + FontTtfPath + " tidak ditemukan.");
+        }
+        else
+        {
+            if (existing != null) AssetDatabase.DeleteAsset(FontAssetPath); // sisa asset yang rusak
+            try
+            {
+                var created = CreateFontAsset(ttf);
+                if (IsUsable(created)) { FontStatus = "Lilita One (baru dibuat)"; return created; }
+                Debug.LogWarning("[Rift Hockey] Font asset Lilita One dibuat tetapi atlasnya kosong.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Rift Hockey] Gagal membuat font asset Lilita One: " + e);
+            }
         }
 
+        // 4. Cadangan: font default TextMeshPro.
+        var fallback = TMP_Settings.defaultFontAsset;
+        FontStatus = "GAGAL membuat Lilita One, sementara memakai " + (fallback ? fallback.name : "font default") + " (detail di Console)";
+        return fallback;
+    }
+
+    static bool IsUsable(TMP_FontAsset fa) =>
+        fa != null && fa.atlasTexture != null && fa.atlasTexture.width > 0 && fa.characterTable != null && fa.characterTable.Count > 0;
+
+    static TMP_FontAsset CreateFontAsset(Font ttf)
+    {
+        // TMP 3.0.6 membuat tekstur atlas 0x0 yang ditolak Unity 2023.1 ("Failed to create texture because of
+        // invalid parameters"). Coba API resminya dulu (versi TMP yang lebih baru sudah memperbaikinya),
+        // lalu pakai cara manual dengan tekstur berukuran penuh.
+        TMP_FontAsset fa = null;
         try
         {
-            var fa = TMP_FontAsset.CreateFontAsset(ttf, 72, 8, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic);
-            fa.name = "LilitaOne SDF";
-            AssetDatabase.CreateAsset(fa, FontAssetPath);
-            fa.atlasTextures[0].name = "LilitaOne SDF Atlas";
-            AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
-            fa.material.name = "LilitaOne SDF Material";
-            AssetDatabase.AddObjectToAsset(fa.material, fa);
+            fa = TMP_FontAsset.CreateFontAsset(ttf, FontSamplingSize, FontPadding, GlyphRenderMode.SDFAA,
+                FontAtlasSize, FontAtlasSize, AtlasPopulationMode.Dynamic);
+        }
+        catch (Exception) { fa = null; }
+        if (fa == null) fa = CreateFontAssetManually(ttf);
+        if (fa == null) return null;
 
-            string chars = "";
-            for (char c = (char)32; c < 127; c++) chars += c;
-            fa.TryAddCharacters(chars + "…•");
-            EditorUtility.SetDirty(fa);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.ImportAsset(FontAssetPath);
-            return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-        }
-        catch (System.Exception e)
+        fa.name = "LilitaOne SDF";
+        AssetDatabase.CreateAsset(fa, FontAssetPath);
+        var atlas = fa.atlasTextures[0];
+        atlas.name = "LilitaOne SDF Atlas";
+        AssetDatabase.AddObjectToAsset(atlas, fa);
+        fa.material.name = "LilitaOne SDF Material";
+        AssetDatabase.AddObjectToAsset(fa.material, fa);
+
+        string chars = "";
+        for (char c = ' '; c <= '~'; c++) chars += c;
+        if (!fa.TryAddCharacters(chars, out string missing) && !string.IsNullOrEmpty(missing))
+            Debug.LogWarning("[Rift Hockey] Karakter tidak ada di Lilita One: " + missing);
+        EditorUtility.SetDirty(fa);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.ImportAsset(FontAssetPath);
+        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+    }
+
+    // Sama dengan TMP_FontAsset.CreateFontAsset (TMP 3.0.6), kecuali tekstur atlas langsung dibuat penuh.
+    static TMP_FontAsset CreateFontAssetManually(Font ttf)
+    {
+        FontEngine.InitializeFontEngine();
+        if (FontEngine.LoadFontFace(ttf, FontSamplingSize) != FontEngineError.Success)
         {
-            Debug.LogWarning("[Rift Hockey] Gagal membuat font asset, memakai font default TMP. " + e.Message);
-            return TMP_Settings.defaultFontAsset;
+            Debug.LogWarning("[Rift Hockey] Tidak bisa membaca " + FontTtfPath + ". Pastikan 'Include Font Data' aktif di Import Settings font.");
+            return null;
         }
+
+        var fa = ScriptableObject.CreateInstance<TMP_FontAsset>();
+        fa.faceInfo = FontEngine.GetFaceInfo();
+        AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ttf, out string guid, out long _);
+
+        bool ok = SetField(fa, "m_Version", "1.1.0");
+        ok &= SetField(fa, "m_SourceFontFileGUID", guid);
+        ok &= SetField(fa, "m_SourceFontFile_EditorRef", ttf);
+        ok &= SetField(fa, "m_SourceFontFile", ttf);
+        ok &= SetField(fa, "m_AtlasWidth", FontAtlasSize);
+        ok &= SetField(fa, "m_AtlasHeight", FontAtlasSize);
+        ok &= SetField(fa, "m_AtlasPadding", FontPadding);
+        ok &= SetField(fa, "m_AtlasRenderMode", GlyphRenderMode.SDFAA);
+        ok &= SetField(fa, "m_FreeGlyphRects", new List<GlyphRect> { new GlyphRect(0, 0, FontAtlasSize - 1, FontAtlasSize - 1) });
+        ok &= SetField(fa, "m_UsedGlyphRects", new List<GlyphRect>());
+        if (!ok)
+        {
+            Object.DestroyImmediate(fa);
+            return null;
+        }
+        fa.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+
+        var atlas = new Texture2D(FontAtlasSize, FontAtlasSize, TextureFormat.Alpha8, false);
+        atlas.SetPixelData(new byte[FontAtlasSize * FontAtlasSize], 0);
+        atlas.Apply(false, false);
+        fa.atlasTextures = new[] { atlas };
+        fa.isMultiAtlasTexturesEnabled = true;
+
+        var shader = Shader.Find("TextMeshPro/Mobile/Distance Field") ?? Shader.Find("TextMeshPro/Distance Field");
+        if (shader == null)
+        {
+            Debug.LogWarning("[Rift Hockey] Shader TextMeshPro tidak ditemukan. Import 'TMP Essential Resources' dulu.");
+            Object.DestroyImmediate(atlas);
+            Object.DestroyImmediate(fa);
+            return null;
+        }
+        var mat = new Material(shader);
+        mat.SetTexture(ShaderUtilities.ID_MainTex, atlas);
+        mat.SetFloat(ShaderUtilities.ID_TextureWidth, FontAtlasSize);
+        mat.SetFloat(ShaderUtilities.ID_TextureHeight, FontAtlasSize);
+        mat.SetFloat(ShaderUtilities.ID_GradientScale, FontPadding + 1);
+        mat.SetFloat(ShaderUtilities.ID_WeightNormal, fa.normalStyle);
+        mat.SetFloat(ShaderUtilities.ID_WeightBold, fa.boldStyle);
+        fa.material = mat;
+
+        fa.ReadFontAssetDefinition();
+        return fa;
+    }
+
+    static bool SetField(object target, string name, object value)
+    {
+        var f = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (f == null)
+        {
+            Debug.LogWarning("[Rift Hockey] Field TextMeshPro tidak ditemukan: " + name);
+            return false;
+        }
+        f.SetValue(target, value);
+        return true;
     }
 
     internal static Material GetOrCreateOutlineMaterial(TMP_FontAsset fa)
     {
-        if (fa == null) return null;
+        if (fa == null || fa.material == null) return null;
+        var sdf = Shader.Find("TextMeshPro/Distance Field");
         var mat = AssetDatabase.LoadAssetAtPath<Material>(FontMatPath);
         bool isNew = mat == null;
-        if (isNew) mat = new Material(fa.material) { name = "LilitaOne SDF - Outline" };
-        var sdf = Shader.Find("TextMeshPro/Distance Field");
-        if (sdf) mat.shader = sdf;
-        mat.EnableKeyword("OUTLINE_ON");
+        if (isNew) mat = new Material(sdf ? sdf : fa.material.shader) { name = "LilitaOne SDF - Outline" };
+        else if (sdf) mat.shader = sdf;
+
+        // Selalu samakan dengan atlas font yang dipakai (sebelumnya material ini sempat menunjuk atlas LiberationSans).
         mat.SetTexture(ShaderUtilities.ID_MainTex, fa.atlasTexture);
+        mat.SetFloat(ShaderUtilities.ID_TextureWidth, fa.atlasWidth);
+        mat.SetFloat(ShaderUtilities.ID_TextureHeight, fa.atlasHeight);
+        mat.SetFloat(ShaderUtilities.ID_GradientScale, fa.atlasPadding + 1);
+        mat.SetFloat(ShaderUtilities.ID_WeightNormal, fa.normalStyle);
+        mat.SetFloat(ShaderUtilities.ID_WeightBold, fa.boldStyle);
+
+        // Outline gelap tebal + bayangan jatuh, seperti teks di splash art.
+        mat.SetColor(ShaderUtilities.ID_FaceColor, Color.white);
+        mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
         mat.SetColor(ShaderUtilities.ID_OutlineColor, Ink);
-        mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.18f);
-        mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.1f);
+        mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.42f);
+        mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.12f);
         mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-        mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.02f, 0.04f, 0.1f, 0.85f));
+        mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.02f, 0.04f, 0.1f, 0.9f));
         mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
-        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.7f);
-        mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.3f);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.5f);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.5f);
         mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0f);
+        ShaderUtilities.UpdateShaderRatios(mat);
+
         if (isNew) AssetDatabase.CreateAsset(mat, FontMatPath);
         else EditorUtility.SetDirty(mat);
         AssetDatabase.SaveAssets();
@@ -226,6 +373,22 @@ public static class RiftMenuBuilder
         if (es.GetComponent<BaseInputModule>() == null) es.gameObject.AddComponent<StandaloneInputModule>();
     }
 
+    internal static GameObject NewCanvas(string name, int sortingOrder)
+    {
+        var canvasGo = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasGo.layer = 5;
+        var canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.pixelPerfect = false;
+        canvas.sortingOrder = sortingOrder;
+        var scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+        return canvasGo;
+    }
+
     // ------------------------------------------------------------------ layout
 
     internal static void BuildUI()
@@ -238,16 +401,7 @@ public static class RiftMenuBuilder
         controllerGo.GetComponent<AudioSource>().playOnAwake = false;
 
         // Canvas
-        var canvasGo = new GameObject("MenuCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.layer = 5;
-        var canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.pixelPerfect = false;
-        var scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        var canvasGo = NewCanvas("MenuCanvas", 0);
         Transform root = canvasGo.transform;
 
         // Background (gerak pelan) + overlay
@@ -281,25 +435,26 @@ public static class RiftMenuBuilder
         var play = Btn(main.transform, "PlayButton", "PLAY", Cyan, new Vector2(560, 140), 86, MenuButtonFx.ClickSound.Confirm);
         Anchor(play.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 270), new Vector2(560, 140));
         play.GetComponent<MenuButtonFx>().IdleBob = true;
+        Entrance(play.transform, new Vector2(0, -90), 0.05f);
         UnityEventTools.AddPersistentListener(play.onClick, menu.OpenDifficulty);
 
-        var settings = Btn(main.transform, "SettingsButton", "SETTINGS", Navy, new Vector2(300, 96), 46, MenuButtonFx.ClickSound.Click);
-        Anchor(settings.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(-140, 135), new Vector2(270, 96));
+        var how = SmallButton(main.transform, "HowToPlayButton", "HOW TO PLAY", Navy, -330, 0.14f);
+        UnityEventTools.AddPersistentListener(how.onClick, menu.OpenHowToPlay);
+        var settings = SmallButton(main.transform, "SettingsButton", "SETTINGS", Navy, 0, 0.19f);
         UnityEventTools.AddPersistentListener(settings.onClick, menu.OpenSettings);
-
-        var quit = Btn(main.transform, "QuitButton", "QUIT", Red, new Vector2(300, 96), 46, MenuButtonFx.ClickSound.Click);
-        Anchor(quit.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(140, 135), new Vector2(270, 96));
+        var quit = SmallButton(main.transform, "QuitButton", "QUIT", Red, 330, 0.24f);
         UnityEventTools.AddPersistentListener(quit.onClick, menu.OpenQuit);
+
+        // Rekor menang-kalah di pojok kiri bawah
+        var record = Chip(main.transform, "RecordChip", "RECORD", "0W - 0L", new Vector2(380, 60), 26, 34, Gold, out var recordValue);
+        Anchor(record, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(40, 36), new Vector2(380, 60));
+        Entrance(record, new Vector2(-80, 0), 0.3f, false);
+        menu.RecordText = recordValue;
 
         // ---------- DIFFICULTY ----------
         var diff = MakeScreen("DifficultyScreen", root);
         Dim(diff.transform, 0.72f);
-        var dTitle = New("Title", diff.transform);
-        Anchor(dTitle, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(1400, 110));
-        Txt(dTitle, "SELECT DIFFICULTY", 92, Color.white);
-        var dSub = New("Subtitle", diff.transform);
-        Anchor(dSub, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -185), new Vector2(1400, 50));
-        Txt(dSub, "Choose your AI opponent", 38, TextSoft, false);
+        ScreenTitle(diff.transform, "SELECT DIFFICULTY", "Choose your AI opponent");
 
         var cards = new List<DifficultyCard>();
         cards.Add(Card(diff.transform, menu, AiScript.Difficulty.Rookie, "ROOKIE", Green, 1, -480,
@@ -319,6 +474,21 @@ public static class RiftMenuBuilder
         start.GetComponent<MenuButtonFx>().IdleBob = true;
         UnityEventTools.AddPersistentListener(start.onClick, menu.StartMatch);
         menu.StartButton = start;
+
+        // ---------- HOW TO PLAY ----------
+        var howScreen = MakeScreen("HowToPlayScreen", root);
+        Dim(howScreen.transform, 0.72f);
+        ScreenTitle(howScreen.transform, "HOW TO PLAY", "Master the rink in three steps");
+        HowCard(howScreen.transform, "MoveCard", "MOVE", Cyan, AssetDatabase.LoadAssetAtPath<Sprite>(PlayerRedPath), Color.white, 140, -480, 0.05f,
+            "Your red striker follows the mouse. No speed limit: the faster your hand, the harder you hit.");
+        HowCard(howScreen.transform, "ScoreCard", "SCORE", Gold, AssetDatabase.LoadAssetAtPath<Sprite>(PuckPath), Color.white, 140, 0, 0.12f,
+            "Knock the puck into the AI goal at the top. Guard your own goal at the bottom.");
+        HowCard(howScreen.transform, "SurviveCard", "SURVIVE", Red, sHeart, Red, 130, 480, 0.19f,
+            "Both sides start with 5 HP. Every goal you concede costs 1 HP. Drop the AI to 0 HP to win!");
+        var gotIt = Btn(howScreen.transform, "GotItButton", "GOT IT!", Cyan, new Vector2(320, 96), 50, MenuButtonFx.ClickSound.Back);
+        Anchor(gotIt.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 95), new Vector2(320, 96));
+        Entrance(gotIt.transform, new Vector2(0, -60), 0.3f);
+        UnityEventTools.AddPersistentListener(gotIt.onClick, menu.OpenMain);
 
         // ---------- SETTINGS ----------
         var set = MakeScreen("SettingsScreen", root);
@@ -395,17 +565,98 @@ public static class RiftMenuBuilder
 
         // ---------- Wiring ----------
         menu.TitleScreen = title; menu.MainScreen = main; menu.DifficultyScreen = diff;
-        menu.SettingsScreen = set; menu.QuitScreen = q; menu.LoadingScreen = load; menu.Fader = fader;
-        menu.MainFirst = play; menu.SettingsFirst = settingsMenu.VolumeSlider; menu.QuitFirst = no;
+        menu.SettingsScreen = set; menu.QuitScreen = q; menu.LoadingScreen = load; menu.HowToPlayScreen = howScreen;
+        menu.Fader = fader;
+        menu.MainFirst = play; menu.SettingsFirst = settingsMenu.VolumeSlider; menu.QuitFirst = no; menu.HowToPlayFirst = gotIt;
 
         // Saat di Editor, tampilkan layar utama supaya mudah dilihat; script akan mengatur ulang saat Play.
-        foreach (var g in new[] { title, diff, set, q, load }) g.gameObject.SetActive(false);
+        foreach (var g in new[] { title, diff, set, q, load, howScreen }) g.gameObject.SetActive(false);
 
         EditorUtility.SetDirty(menu);
         Selection.activeGameObject = controllerGo;
     }
 
     // ------------------------------------------------------------------ helpers
+
+    internal static Button SmallButton(Transform parent, string name, string label, Color color, float x, float delay)
+    {
+        var b = Btn(parent, name, label, color, new Vector2(300, 92), 40, MenuButtonFx.ClickSound.Click);
+        Anchor(b.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(x, 135), new Vector2(300, 92));
+        Entrance(b.transform, new Vector2(0, -70), delay);
+        return b;
+    }
+
+    internal static UiEntrance Entrance(Transform t, Vector2 from, float delay, bool overshoot = true)
+    {
+        if (!t.GetComponent<CanvasGroup>()) t.gameObject.AddComponent<CanvasGroup>();
+        var e = t.gameObject.AddComponent<UiEntrance>();
+        e.From = from; e.Delay = delay; e.Overshoot = overshoot;
+        return e;
+    }
+
+    internal static void ScreenTitle(Transform parent, string title, string subtitle)
+    {
+        var t = New("Title", parent);
+        Anchor(t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(1400, 110));
+        Txt(t, title, 92, Color.white);
+        var s = New("Subtitle", parent);
+        Anchor(s, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -185), new Vector2(1400, 50));
+        Txt(s, subtitle, 38, TextSoft, false);
+    }
+
+    // Pil gelap berisi label kecil di kiri dan nilai di kanan (RECORD, TIME, dsb).
+    internal static RectTransform Chip(Transform parent, string name, string label, string value, Vector2 size,
+        float labelSize, float valueSize, Color valueColor, out TextMeshProUGUI valueText)
+    {
+        var bg = Img(New(name, parent), sPill, new Color(ChipBg.r, ChipBg.g, ChipBg.b, 0.92f), true);
+        bg.rectTransform.sizeDelta = size;
+        bg.pixelsPerUnitMultiplier = 40f / size.y; // ujung pil tetap bulat penuh
+        bg.raycastTarget = false;
+        var l = Stretch(New("Label", bg.transform), 24, 0, size.x * 0.45f, 0);
+        var lt = Txt(l, label, labelSize, TextSoft, false, TextAlignmentOptions.Left);
+        AutoSize(lt, labelSize * 0.7f, labelSize);
+        var v = Stretch(New("Value", bg.transform), size.x * 0.4f, 2, 24, 0);
+        valueText = Txt(v, value, valueSize, valueColor, true, TextAlignmentOptions.Right);
+        AutoSize(valueText, valueSize * 0.65f, valueSize);
+        return bg.rectTransform;
+    }
+
+    internal static void AutoSize(TMP_Text t, float min, float max)
+    {
+        t.enableAutoSizing = true;
+        t.fontSizeMin = min;
+        t.fontSizeMax = max;
+        t.enableWordWrapping = false;
+    }
+
+    internal static void HowCard(Transform parent, string name, string header, Color color, Sprite icon, Color iconColor, float iconSize,
+        float x, float delay, string desc)
+    {
+        var rt = New(name, parent);
+        Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, -20), new Vector2(430, 540));
+        Entrance(rt, new Vector2(0, -80), delay);
+
+        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        Stretch(body.rectTransform);
+        body.raycastTarget = false;
+
+        var head = Img(New("Header", body.transform), sCard, color, true);
+        Anchor(head.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -16), new Vector2(-32, 110));
+        head.raycastTarget = false;
+        Txt(Stretch(New("Label", head.transform), 0, 8, 0, 0), header, 62, Color.white);
+
+        var disc = Img(New("IconDisc", body.transform), sCircle, Navy, false);
+        Anchor(disc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(200, 200));
+        disc.raycastTarget = false;
+        var ic = Img(New("Icon", disc.transform), icon, iconColor, false);
+        Anchor(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(iconSize, iconSize));
+        ic.preserveAspect = true;
+        ic.raycastTarget = false;
+
+        var d = New("Description", body.transform);
+        Anchor(d, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(370, 200));
+        Txt(d, desc, 31, TextSoft, false, TextAlignmentOptions.Top);
+    }
 
     internal static DifficultyCard Card(Transform parent, MainMenu menu, AiScript.Difficulty d, string name, Color color, int level, float x,
         string desc, float speed, float reaction, float accuracy)
@@ -450,6 +701,21 @@ public static class RiftMenuBuilder
         card.SpeedFill = StatBar(body.transform, "SPEED", -350, color);
         card.ReactionFill = StatBar(body.transform, "REACTION", -415, color);
         card.AccuracyFill = StatBar(body.transform, "ACCURACY", -480, color);
+
+        // Rekor melawan AI ini, di bawah kartu
+        var rec = New("Record", rt);
+        Anchor(rec, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(430, 40));
+        card.RecordText = Txt(rec, "NOT PLAYED YET", 28, TextSoft, false);
+
+        // Cap "CLEARED" setelah pernah menang melawan AI ini
+        var badge = Img(New("ClearedBadge", rt), sPill, Gold, true);
+        Anchor(badge.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-46, 4), new Vector2(180, 52));
+        badge.rectTransform.localRotation = Quaternion.Euler(0, 0, -10);
+        badge.pixelsPerUnitMultiplier = 40f / 52f;
+        badge.raycastTarget = false;
+        Txt(Stretch(New("Label", badge.transform), 0, 2, 0, 0), "CLEARED", 30, Ink, false);
+        card.ClearedBadge = badge.gameObject;
+        badge.gameObject.SetActive(false);
 
         var btn = rt.gameObject.AddComponent<Button>();
         btn.targetGraphic = body;

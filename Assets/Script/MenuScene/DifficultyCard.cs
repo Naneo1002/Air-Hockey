@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,10 +22,33 @@ public class DifficultyCard : MonoBehaviour
     [Range(0f, 1f)] public float Reaction = 0.5f;
     [Range(0f, 1f)] public float Accuracy = 0.5f;
 
+    [Header("Rekor (GameStats)")]
+    public TMP_Text RecordText;
+    public GameObject ClearedBadge;
+
     private bool isSelected;
     private float shown; // animasi isi bar
 
-    void OnEnable() { shown = 0f; }
+    void OnEnable()
+    {
+        shown = 0f;
+        RefreshRecord();
+    }
+
+    public void RefreshRecord()
+    {
+        int wins = GameStats.Wins(Difficulty), losses = GameStats.Losses(Difficulty);
+        if (RecordText)
+        {
+            if (wins + losses == 0) RecordText.text = "NOT PLAYED YET";
+            else
+            {
+                string best = GameStats.BestTime(Difficulty) > 0f ? "   BEST " + GameStats.FormatTime(GameStats.BestTime(Difficulty)) : "";
+                RecordText.text = GameStats.FormatRecord(wins, losses) + best;
+            }
+        }
+        if (ClearedBadge) ClearedBadge.SetActive(wins > 0);
+    }
 
     public void SetSelected(bool selected)
     {

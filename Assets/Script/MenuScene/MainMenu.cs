@@ -5,11 +5,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Pengendali Main Menu: Title -> Main -> (Select Difficulty | Settings | Quit) -> Loading -> pertandingan.
+// Pengendali Main Menu: Title -> Main -> (Select Difficulty | How to Play | Settings | Quit) -> Loading -> pertandingan.
 // ESC = kembali (di layar utama: buka konfirmasi keluar). Klik kanan = kembali dari sub-menu. Semua animasi memakai unscaled time.
 public class MainMenu : MonoBehaviour
 {
-    public enum MenuScreen { Title, Main, Difficulty, Settings, Quit, Loading }
+    public enum MenuScreen { Title, Main, Difficulty, Settings, Quit, Loading, HowToPlay }
 
     [Header("Layar (CanvasGroup)")]
     public CanvasGroup TitleScreen;
@@ -18,12 +18,14 @@ public class MainMenu : MonoBehaviour
     public CanvasGroup SettingsScreen;
     public CanvasGroup QuitScreen;
     public CanvasGroup LoadingScreen;
+    public CanvasGroup HowToPlayScreen;
     public CanvasGroup Fader;
 
     [Header("Pilihan awal untuk keyboard / gamepad")]
     public Selectable MainFirst;
     public Selectable SettingsFirst;
     public Selectable QuitFirst;
+    public Selectable HowToPlayFirst;
 
     [Header("Difficulty")]
     public DifficultyCard[] Cards;
@@ -36,13 +38,16 @@ public class MainMenu : MonoBehaviour
     [TextArea] public string[] Tips =
     {
         "Every goal you concede costs 1 HP. Lose all 5 and the match is over.",
-        "Right click to unleash your Rift skill.",
+        "Your striker has no speed limit. Swing the mouse fast for a power shot.",
         "Elite AI reacts in under 0.2 seconds. Use the walls to fake it out.",
         "A puck that bounces off the wall keeps most of its speed. Bank shots are deadly.",
+        "Won a match? Press NEXT on the result screen to face a tougher AI right away.",
     };
 
     [Header("Lainnya")]
     public TMP_Text VersionText;
+    [Tooltip("Rekor menang-kalah total di layar utama (GameStats).")]
+    public TMP_Text RecordText;
     public int GameSceneIndex = 1;
     public bool SkipTitleScreen = false;
 
@@ -55,8 +60,9 @@ public class MainMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
         if (VersionText) VersionText.text = "v" + Application.version;
+        if (RecordText) RecordText.text = GameStats.FormatRecord(GameStats.TotalWins, GameStats.TotalLosses);
 
-        foreach (var g in new[] { TitleScreen, MainScreen, DifficultyScreen, SettingsScreen, QuitScreen, LoadingScreen })
+        foreach (var g in new[] { TitleScreen, MainScreen, DifficultyScreen, SettingsScreen, QuitScreen, LoadingScreen, HowToPlayScreen })
             SetVisible(g, false);
 
         selectedDifficulty = GameSettings.Difficulty;
@@ -105,6 +111,7 @@ public class MainMenu : MonoBehaviour
     }
     public void OpenDifficulty() => Show(MenuScreen.Difficulty);
     public void OpenSettings() => Show(MenuScreen.Settings);
+    public void OpenHowToPlay() => Show(MenuScreen.HowToPlay);
     public void OpenQuit() => Show(MenuScreen.Quit);
     public void OpenMain() => Show(MenuScreen.Main);
 
@@ -115,6 +122,7 @@ public class MainMenu : MonoBehaviour
             case MenuScreen.Main: MenuAudio.PlayBack(); Show(MenuScreen.Quit); break;
             case MenuScreen.Difficulty:
             case MenuScreen.Settings:
+            case MenuScreen.HowToPlay:
             case MenuScreen.Quit: MenuAudio.PlayBack(); Show(MenuScreen.Main); break;
         }
     }
@@ -162,6 +170,7 @@ public class MainMenu : MonoBehaviour
             case MenuScreen.Difficulty: return DifficultyScreen;
             case MenuScreen.Settings: return SettingsScreen;
             case MenuScreen.Quit: return QuitScreen;
+            case MenuScreen.HowToPlay: return HowToPlayScreen;
             default: return LoadingScreen;
         }
     }
@@ -175,6 +184,7 @@ public class MainMenu : MonoBehaviour
             case MenuScreen.Main: first = MainFirst; break;
             case MenuScreen.Settings: first = SettingsFirst; break;
             case MenuScreen.Quit: first = QuitFirst; break;
+            case MenuScreen.HowToPlay: first = HowToPlayFirst; break;
             case MenuScreen.Difficulty:
                 if (Cards != null)
                     foreach (var c in Cards)

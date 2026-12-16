@@ -20,6 +20,7 @@ public class MatchHud : MonoBehaviour
 
     private int lastPlayer = -1, lastAi = -1;
     private Coroutine bannerRoutine;
+    private AiScript.Difficulty shownDifficulty = (AiScript.Difficulty)(-1);
 
     void Start()
     {
@@ -35,8 +36,12 @@ public class MatchHud : MonoBehaviour
     {
         if (!Score) return;
 
-        if (AiPanel && AiPanel.SubText && Ai)
-            AiPanel.SubText.text = Ai.CurrentDifficulty.ToString().ToUpperInvariant();
+        // Teks kesulitan hanya diperbarui saat berubah (sebelumnya membuat 2 string baru tiap frame).
+        if (AiPanel && AiPanel.SubText && Ai && Ai.CurrentDifficulty != shownDifficulty)
+        {
+            shownDifficulty = Ai.CurrentDifficulty;
+            AiPanel.SubText.text = shownDifficulty.ToString().ToUpperInvariant();
+        }
 
         int p = Score.PlayerHealth, a = Score.AiHealth;
         if (p != lastPlayer)
