@@ -7,7 +7,11 @@ public class PuckScript : MonoBehaviour
 
     public ScoreScript ScoreScriptInstance;
     public static bool WasGoal { get; private set; }
-    public float MaxSpeed;
+    [Header("Balancing Sheet: Puck & Collision")]
+    [Tooltip("Kecepatan maksimum puck (unit/detik).")]
+    public float MaxSpeed = 12f;
+    [Tooltip("Kecepatan minimum puck saat sedang bergerak (unit/detik).")]
+    public float MinSpeed = 3f;
     public AudioManager audioManager;
     private Rigidbody2D rb;
     // Start is called before the first frame update
@@ -47,7 +51,7 @@ public class PuckScript : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1);
         WasGoal = false;
-        rb.velocity = rb.position =Vector2.zero;
+        rb.velocity = rb.position = Vector2.zero;
         if (didAiScore)
         {
             rb.position = new Vector2(0, -1);
@@ -64,6 +68,13 @@ public class PuckScript : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.velocity = Vector2.ClampMagnitude(rb.velocity, MaxSpeed);
+        Vector2 velocity = Vector2.ClampMagnitude(rb.velocity, MaxSpeed);
+        float speed = velocity.magnitude;
+        // Puck yang diam setelah reset dibiarkan diam; puck yang sedang bergerak tidak boleh terlalu lambat.
+        if (!WasGoal && speed > 0.01f && speed < MinSpeed)
+        {
+            velocity = velocity / speed * MinSpeed;
+        }
+        rb.velocity = velocity;
     }
 }

@@ -741,7 +741,7 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDrag: 5
+  m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 0
   m_Material: {fileID: 6200000, guid: ebfd8376e0dec204fa2daaa571e73949, type: 2}
@@ -753,7 +753,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!58 &382239873
 CircleCollider2D:
@@ -804,7 +804,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ScoreScriptInstance: {fileID: 857614929}
-  MaxSpeed: 30
+  MaxSpeed: 12
+  MinSpeed: 3
   audioManager: {fileID: 857614932}
 --- !u!1 &439231841
 GameObject:
@@ -1641,7 +1642,8 @@ MonoBehaviour:
   AiScoreTxt: {fileID: 607247983}
   PlayerScoreTxt: {fileID: 1723806786}
   uiManager: {fileID: 857614933}
-  MaxScore: 2
+  StartingHealth: 5
+  DamagePerGoal: 1
 --- !u!4 &857614930
 Transform:
   m_ObjectHideFlags: 0
@@ -2036,7 +2038,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: bbbb8fe6e40e4c52984c42e2ad02e01f, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2137,7 +2139,7 @@ PolygonCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 4329902f3c1440869cdb676cbe717c02, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -3293,7 +3295,6 @@ GameObject:
   - component: {fileID: 2126025025}
   - component: {fileID: 2126025024}
   - component: {fileID: 2126025023}
-  - component: {fileID: 2126025026}
   m_Layer: 0
   m_Name: PlayerBlue
   m_TagString: Untagged
@@ -3380,7 +3381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2495150325d25b41b11b5926fadee17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxMovementSpeed: 15
+  CurrentDifficulty: 1
   Puck: {fileID: 382239872}
   PlayerBoundaryHolder: {fileID: 192469732}
   PuckBoundaryHolder: {fileID: 1314096167}
@@ -3421,7 +3422,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: bbbb8fe6e40e4c52984c42e2ad02e01f, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -3447,19 +3448,6 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.83934426
---- !u!114 &2126025026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2126025020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 470d09d11f5ae3241b8a87878ab51986, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  BoundaryHolder: {fileID: 192469732}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

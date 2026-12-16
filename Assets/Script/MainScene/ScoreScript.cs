@@ -1,9 +1,12 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
+// Menyimpan darah (HP) pemain dan AI. Sesuai GDD: gol mengurangi darah pihak
+// yang kebobolan, dan pertandingan selesai saat darah salah satu pihak habis.
+// Nilai baseline mengikuti Balancing Sheet tab "Match Rules".
 public class ScoreScript : MonoBehaviour
 {
+    // Pihak yang mencetak gol.
     public enum Score
     {
         AiScore, PlayerScore
@@ -11,49 +14,60 @@ public class ScoreScript : MonoBehaviour
 
     public TMP_Text AiScoreTxt, PlayerScoreTxt;
     public UiManager uiManager;
-    public int MaxScore;
 
-    #region Scores
-    private int aiScore, playerScore;
+    [Header("Darah (Balancing Sheet: Match Rules)")]
+    [Min(1)] public int StartingHealth = 5;
+    [Min(1)] public int DamagePerGoal = 1;
 
-    private int AiScore
+    private int aiHealth, playerHealth;
+    private bool matchOver;
+
+    public int AiHealth => aiHealth;
+    public int PlayerHealth => playerHealth;
+
+    private void Start()
     {
-        get { return aiScore; }
-        set
-        {
-            aiScore = value;
-            if (value == MaxScore)
-            {
-                uiManager.ShowRestartCanvas(true);
-            }
-        }
+        ResetScores();
     }
 
-    private int PlayerScore
-    {
-        get { return playerScore; }
-        set
-        {
-            playerScore = value;
-            if (value == MaxScore)
-            {
-                uiManager.ShowRestartCanvas(false);
-            }
-        }
-    }
-    #endregion
+    // Dipanggil saat gol. whichScore = pihak yang mencetak gol,
+    // jadi darah lawannya yang berkurang.
     public void Increment(Score whichScore)
     {
+        if (matchOver) return;
+
         if (whichScore == Score.AiScore)
         {
-            AiScoreTxt.text = (++AiScore).ToString();
+            playerHealth = Mathf.Max(0, playerHealth - DamagePerGoal);
         }
-        else PlayerScoreTxt.text = (++PlayerScore).ToString();
+        else
+        {
+            aiHealth = Mathf.Max(0, aiHealth - DamagePerGoal);
+        }
+        UpdateTexts();
+
+        if (playerHealth <= 0)
+        {
+            matchOver = true;
+            uiManager.ShowRestartCanvas(true);
+        }
+        else if (aiHealth <= 0)
+        {
+            matchOver = true;
+            uiManager.ShowRestartCanvas(false);
+        }
     }
 
     public void ResetScores()
     {
-        AiScore = PlayerScore = 0;
-        AiScoreTxt.text = PlayerScoreTxt.text = "0";
+        aiHealth = playerHealth = StartingHealth;
+        matchOver = false;
+        UpdateTexts();
+    }
+
+    private void UpdateTexts()
+    {
+        AiScoreTxt.text = aiHealth.ToString();
+        PlayerScoreTxt.text = playerHealth.ToString();
     }
 }
