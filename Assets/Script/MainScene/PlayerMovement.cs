@@ -1,19 +1,32 @@
 using UnityEngine;
 
+// Striker pemain selalu mengikuti posisi mouse (tanpa perlu klik), tanpa batas kecepatan,
+// dan hanya dibatasi pada setengah arena pemain (Balancing Sheet tab "Player Striker").
+//
+// Catatan latensi:
+// - Posisi mouse dibaca langsung di FixedUpdate. Input sudah diproses di awal frame sebelum
+//   FixedUpdate berjalan, jadi striker memakai posisi mouse frame ini (sebelumnya dibaca di
+//   Update, yang berjalan SETELAH FixedUpdate, sehingga striker selalu tertinggal satu frame).
+// - Rigidbody striker sengaja TANPA interpolasi: interpolasi menggambar striker satu langkah
+//   fisika di belakang posisi aslinya, dan itulah yang terasa seperti "mengikuti" cursor.
+// - Cursor OS disembunyikan selama bermain supaya striker itu sendiri yang menjadi cursor.
 public class PlayerMovement : MonoBehaviour
 {
-
-    bool wasJustClicked = true;
-    bool canMove;
     Rigidbody2D rb;
+    Camera mainCamera;
     Vector2 startingPosition;
     public Transform BoundaryHolder;
     Boundary playerBoundary;
 
-    // Start is called before the first frame update
+    [Tooltip("Sembunyikan cursor OS dan kunci di dalam jendela selama pertandingan berjalan.")]
+    public bool HideCursorWhilePlaying = true;
+    bool cursorHidden;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.interpolation = RigidbodyInterpolation2D.None;
+        mainCamera = Camera.main;
         startingPosition = rb.position;
 
         playerBoundary = new Boundary(
@@ -23,40 +36,37 @@ public class PlayerMovement : MonoBehaviour
             BoundaryHolder.GetChild(3).position.x);
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (Input.GetMouseButton(0))
-        {
-            Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        // Saat layar hasil muncul, UiManager memasang Time.timeScale = 0: cursor dimunculkan lagi.
+        SetCursorHidden(HideCursorWhilePlaying && Time.timeScale > 0f && Application.isFocused);
+    }
 
-            if (wasJustClicked)
-            {
-                wasJustClicked = false;
+    void FixedUpdate()
+    {
+        rb.MovePosition(MouseTarget());
+    }
 
-                if (GetComponent<SpriteRenderer>().bounds.Contains(mousePos))
-                {
-                    canMove = true;
-                }
-                else
-                {
-                    canMove = false;
-                }
-            }
+    Vector2 MouseTarget()
+    {
+        Vector2 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        return new Vector2(
+            Mathf.Clamp(mousePos.x, playerBoundary.Left, playerBoundary.Right),
+            Mathf.Clamp(mousePos.y, playerBoundary.Down, playerBoundary.Up));
+    }
 
-            if (canMove)
-            {
-                Vector2 clampedMousePos = new Vector2(
-                    Mathf.Clamp(mousePos.x, playerBoundary.Left, playerBoundary.Right),
-                    Mathf.Clamp(mousePos.y, playerBoundary.Down, playerBoundary.Up)
-                );
-                rb.MovePosition(clampedMousePos);
-            }
-        }
-        else
-        {
-            wasJustClicked = true;
-        }
+    void SetCursorHidden(bool hidden)
+    {
+        if (hidden == cursorHidden) return;
+        cursorHidden = hidden;
+        Cursor.visible = !hidden;
+        Cursor.lockState = hidden ? CursorLockMode.Confined : CursorLockMode.None;
+    }
+
+    void OnDisable()
+    {
+        // Kembalikan cursor saat pindah ke menu / scene ditutup.
+        SetCursorHidden(false);
     }
 
     public void ResetPosition()
