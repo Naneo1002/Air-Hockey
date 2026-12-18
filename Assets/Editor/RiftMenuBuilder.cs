@@ -397,8 +397,7 @@ public static class RiftMenuBuilder
         var controllerGo = new GameObject("MenuController", typeof(AudioSource), typeof(MenuAudio), typeof(MainMenu));
         var menu = controllerGo.GetComponent<MainMenu>();
         var audio = controllerGo.GetComponent<MenuAudio>();
-        audio.Hover = Sfx("DM-CGS-01"); audio.Click = Sfx("DM-CGS-44"); audio.Back = Sfx("DM-CGS-40"); audio.Confirm = Sfx("DM-CGS-17");
-        controllerGo.GetComponent<AudioSource>().playOnAwake = false;
+        AssignSounds(audio);
 
         // Canvas
         var canvasGo = NewCanvas("MenuCanvas", 0);
@@ -891,6 +890,35 @@ public static class RiftMenuBuilder
     }
 
     internal static AudioClip Sfx(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(SfxDir + n + ".wav");
+
+    // Set suara UI bawaan, dari paket "Casual Game Sounds U6". Dipakai builder dan Rift Hockey > Update UI Sounds.
+    // 21 = blip naik pendek (hover, tik slider), 07 = pop (klik), 16 = boop turun (kembali), 26 = arpeggio naik (PLAY / START).
+    internal static readonly string[] UiSoundFiles = { "DM-CGS-21", "DM-CGS-07", "DM-CGS-16", "DM-CGS-26" };
+
+    // Mengembalikan nama file yang tidak ditemukan (kosong kalau semua ada).
+    internal static string AssignSounds(MenuAudio a)
+    {
+        a.Hover = Sfx("DM-CGS-21"); a.HoverVolume = 0.55f;
+        a.Click = Sfx("DM-CGS-07"); a.ClickVolume = 0.7f;
+        a.Back = Sfx("DM-CGS-16"); a.BackVolume = 0.9f;
+        a.Confirm = Sfx("DM-CGS-26"); a.ConfirmVolume = 0.85f;
+        a.Tick = Sfx("DM-CGS-21"); a.TickVolume = 0.45f;
+        a.PitchJitter = 0.05f; a.HoverCooldown = 0.05f;
+        EditorUtility.SetDirty(a);
+
+        var src = a.GetComponent<AudioSource>();
+        if (src)
+        {
+            src.playOnAwake = false;
+            src.spatialBlend = 0f;
+            EditorUtility.SetDirty(src);
+        }
+
+        var missing = new System.Collections.Generic.List<string>();
+        foreach (var n in UiSoundFiles)
+            if (Sfx(n) == null) missing.Add(n + ".wav");
+        return string.Join(", ", missing);
+    }
 
     internal static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
 }

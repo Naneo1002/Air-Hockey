@@ -10,6 +10,7 @@ public class SettingsMenu : MonoBehaviour
     public Toggle FullscreenToggle;
 
     private bool loading;
+    private int lastStep = -1;
 
     void Awake()
     {
@@ -25,6 +26,7 @@ public class SettingsMenu : MonoBehaviour
         if (VolumeSlider) VolumeSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
         if (FullscreenToggle) FullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
         UpdateLabel(GameSettings.MasterVolume);
+        lastStep = Step(GameSettings.MasterVolume);
         loading = false;
     }
 
@@ -33,7 +35,16 @@ public class SettingsMenu : MonoBehaviour
         if (loading) return;
         GameSettings.MasterVolume = v;
         UpdateLabel(v);
+        // Bunyi "tik" tiap 5% supaya pemain langsung mendengar seberapa keras volumenya.
+        int step = Step(v);
+        if (step != lastStep)
+        {
+            lastStep = step;
+            MenuAudio.PlayTick(v);
+        }
     }
+
+    private static int Step(float v) => Mathf.RoundToInt(v * 20f);
 
     private void OnFullscreenChanged(bool on)
     {

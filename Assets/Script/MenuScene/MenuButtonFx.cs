@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Efek "juicy" untuk tombol: membesar saat di-hover / dipilih keyboard, mengecil saat ditekan,
-// sedikit bergoyang saat diam (opsional), dan memutar suara hover/klik.
+// sedikit bergoyang saat diam (opsional), dan memutar suara hover/klik lewat MenuAudio.
 public class MenuButtonFx : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler,
     ISelectHandler, IDeselectHandler, ISubmitHandler, IPointerClickHandler
@@ -66,7 +66,10 @@ public class MenuButtonFx : MonoBehaviour,
 
     public void OnSelect(BaseEventData e)
     {
-        if (!selected && !hovered && e is not PointerEventData) MenuAudio.PlayHover();
+        // Bunyi hanya saat pindah tombol dengan keyboard / gamepad (AxisEventData).
+        // Pilihan otomatis dari script (misalnya saat layar baru terbuka) dan dari mouse tetap diam,
+        // karena mouse sudah berbunyi di OnPointerEnter.
+        if (!selected && !hovered && e is AxisEventData && Interactable) MenuAudio.PlayHover();
         selected = true;
     }
 

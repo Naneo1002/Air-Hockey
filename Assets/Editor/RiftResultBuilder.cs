@@ -60,8 +60,7 @@ public static class RiftResultBuilder
         var clock = services.GetComponent<MatchClock>();
         clock.Score = score;
         var audio = services.GetComponent<MenuAudio>();
-        audio.Hover = B.Sfx("DM-CGS-01"); audio.Click = B.Sfx("DM-CGS-44"); audio.Back = B.Sfx("DM-CGS-40"); audio.Confirm = B.Sfx("DM-CGS-17");
-        services.GetComponent<AudioSource>().playOnAwake = false;
+        B.AssignSounds(audio);
 
         // Canvas di atas HUD
         var canvasGo = B.NewCanvas("ResultUI", 20);

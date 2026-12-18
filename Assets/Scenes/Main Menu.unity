@@ -7274,7 +7274,14 @@ MonoBehaviour:
   Click: {fileID: 8300000, guid: b43d102aac6b145468dcaa94a5cccae1, type: 3}
   Back: {fileID: 8300000, guid: 0994c12e202f342459a4212e7287f7e8, type: 3}
   Confirm: {fileID: 8300000, guid: b9eff218e132a4e76be78840eca96fb2, type: 3}
+  Tick: {fileID: 0}
   HoverVolume: 0.35
+  ClickVolume: 0.7
+  BackVolume: 0.9
+  ConfirmVolume: 0.85
+  TickVolume: 0.45
+  PitchJitter: 0.05
+  HoverCooldown: 0.05
 --- !u!82 &837515376
 AudioSource:
   m_ObjectHideFlags: 0
