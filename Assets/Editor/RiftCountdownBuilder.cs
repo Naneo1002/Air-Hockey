@@ -95,7 +95,7 @@ public static class RiftCountdownBuilder
         cd.Subtitle = subtitle;
         cd.Glow = glow;
         cd.Dim = dim;
-        cd.NumberColors = new[] { B.Red, B.Hex("FF9F40"), B.Gold };
+        cd.NumberColors = new[] { B.Red, B.Hex("E07A1F"), B.Gold };
         cd.GoColor = B.Green;
         cd.Source = source;
         // Paket "Casual Game Sounds U6": 03 = bip pendek (dinaikkan 1 oktaf), 27 = denting dua nada untuk GO!

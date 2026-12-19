@@ -52,10 +52,20 @@ public class PuckScript : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D collision)
     {
         audioManager.PlayPuckCollision();
+        ShowHitWord(collision);
         if (IsWall(collision))
         {
             BounceOffWall(collision, true);
         }
+    }
+
+    // Tulisan komik di titik tumbukan, hanya untuk pukulan keras.
+    private void ShowHitWord(Collision2D collision)
+    {
+        if (WasGoal || collision.contactCount == 0) return;
+        bool wall = IsWall(collision);
+        if (collision.relativeVelocity.magnitude < MaxSpeed * (wall ? 0.85f : 0.6f)) return;
+        ComicSfx.Hit(collision.GetContact(0).point, wall);
     }
 
     private void OnCollisionStay2D(Collision2D collision)

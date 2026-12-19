@@ -13,6 +13,8 @@ public class SkillWidget : MonoBehaviour
     public Image Ring;          // Image Filled Radial360
     public Image Disc;
     public TMP_Text Initial;
+    [Tooltip("Wajah karakter, urut sesuai CharacterId.")]
+    public Sprite[] Faces;
     public TMP_Text NameText;
     public TMP_Text SkillText;
     public TMP_Text StateText;
@@ -31,6 +33,8 @@ public class SkillWidget : MonoBehaviour
     private bool wasReady;
     private string lastState;
 
+    private bool HasFace => Faces != null && shownCharacter >= 0 && shownCharacter < Faces.Length && Faces[shownCharacter];
+
     void Start()
     {
         if (Skill) lastUse = Skill.UseCount;
@@ -46,6 +50,7 @@ public class SkillWidget : MonoBehaviour
             var info = Skill.Info;
             if (NameText) NameText.text = info.Name;
             if (SkillText) SkillText.text = info.SkillName;
+            if (Disc && HasFace) Disc.sprite = Faces[shownCharacter];
             if (Initial) { Initial.text = info.Name.Substring(0, 1); Initial.color = info.Color; }
         }
         Color c = Skill.Info.Color;
@@ -98,7 +103,7 @@ public class SkillWidget : MonoBehaviour
             g.a = Skill.IsActive ? 0.7f : 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f);
             Glow.color = g;
         }
-        if (Disc) Disc.color = Color.Lerp(new Color(0.09f, 0.16f, 0.32f), c, Skill.IsActive ? 0.45f : 0f);
+        if (Disc) Disc.color = HasFace ? (ready || Skill.IsActive ? Color.white : new Color(0.55f, 0.55f, 0.55f)) : Color.Lerp(new Color(0.09f, 0.16f, 0.32f), c, Skill.IsActive ? 0.45f : 0f);
 
         // Pop kecil saat skill siap lagi atau saat dipakai.
         if (ready && !wasReady) punch = 0.6f;

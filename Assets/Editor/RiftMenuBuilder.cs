@@ -21,7 +21,7 @@ public static class RiftMenuBuilder
 {
     internal const string ScenePath = "Assets/Scenes/Main Menu.unity";
     const string ArtDir = "Assets/Art/UI/Menu/";
-    const string SplashPath = "Assets/Art/UI/SplashScreen.jpg";
+    const string SplashPath = "Assets/Art/UI/SplashScreenComic.jpg";
     internal const string PuckPath = "Assets/Art/Puck.png";
     internal const string PlayerRedPath = "Assets/Art/PlayerRed.png";
     internal const string PlayerBluePath = "Assets/Art/PlayerBlue.png";
@@ -35,20 +35,29 @@ public static class RiftMenuBuilder
     const int FontPadding = 14;
     const int FontAtlasSize = 2048;
 
-    // Palet diambil dari splash art.
-    internal static readonly Color Ink = Hex("0A1024");
-    internal static readonly Color Cyan = Hex("3EC6E0");
-    internal static readonly Color Red = Hex("E8594A");
-    internal static readonly Color Navy = Hex("2E5296");
-    internal static readonly Color NavyDark = Hex("162A52");
-    internal static readonly Color Gold = Hex("FFCE40");
-    internal static readonly Color Green = Hex("5BD17A");
-    internal static readonly Color Purple = Hex("9B6BFF");
-    internal static readonly Color TextSoft = Hex("C9D8F2");
-    internal static readonly Color ChipBg = Hex("0E1B36");
+    // Palet komik: tinta hitam, kertas krem, merah darah, kuning narasi, biru kusam.
+    internal static readonly Color Ink = Hex("0B0A0C");
+    internal static readonly Color Cyan = Hex("2F9DB8");
+    internal static readonly Color Red = Hex("C92A1E");
+    internal static readonly Color Navy = Hex("4A6373");
+    internal static readonly Color NavyDark = Hex("26292E");
+    internal static readonly Color Gold = Hex("F2B91F");
+    internal static readonly Color Green = Hex("7FB04A");
+    internal static readonly Color Purple = Hex("7E5BC2");
+    internal static readonly Color TextSoft = Hex("F2E8D0");   // teks di atas latar gelap
+    internal static readonly Color TextInk = Hex("1A1613");    // teks di atas kertas
+    internal static readonly Color Paper = Hex("F2E8D0");
+    internal static readonly Color PlayerSide = Hex("D5301F");
+    internal static readonly Color AiSide = Hex("2F8FB3");
+    internal static readonly Color EmptyHeart = Hex("8A8172");
+    internal static readonly Color ChipBg = Hex("F7DE8B");
 
     internal static Sprite sButton, sCard, sPanel, sPill, sPillFill, sBox, sCheck, sGlow, sSpark, sGradient, sVignette,
-        sHeart, sCircle, sRays, sRibbon;
+        sHeart, sCircle, sRays, sRibbon, sBurst, sBubble, sFrame, sFocus;
+    // Potret karakter, urut sesuai CharacterId (Volt, Phantom, Bastion) lalu Random.
+    internal static Sprite[] faces, portraits;
+    const string CharDir = "Assets/Art/Characters/";
+    static readonly string[] CharFiles = { "volt", "phantom", "bastion", "random" };
     internal static TMP_FontAsset font;
     internal static Material fontMat;
     internal static string FontStatus = "-";
@@ -108,22 +117,28 @@ public static class RiftMenuBuilder
         AssetDatabase.Refresh();
         var borders = new Dictionary<string, Vector4>
         {   // x=left, y=bottom, z=right, w=top
-            { "ui_button", new Vector4(44, 52, 44, 44) },
-            { "ui_card", new Vector4(50, 56, 50, 50) },
-            { "ui_panel", new Vector4(62, 62, 62, 62) },
+            { "ui_button", new Vector4(48, 52, 100, 40) },
+            { "ui_card", new Vector4(40, 56, 70, 40) },
+            { "ui_panel", new Vector4(50, 62, 62, 50) },
             { "ui_pill", new Vector4(20, 20, 20, 20) },
             { "ui_pill_fill", new Vector4(20, 20, 20, 20) },
             { "ui_box", new Vector4(22, 22, 22, 22) },
             { "ui_ribbon", new Vector4(140, 32, 140, 24) },
+            { "ui_bubble", new Vector4(100, 60, 32, 32) },
+            { "ui_frame", new Vector4(32, 32, 32, 32) },
         };
         string[] names =
         {
             "ui_button", "ui_card", "ui_panel", "ui_pill", "ui_pill_fill", "ui_box", "ui_check", "ui_glow", "ui_spark",
             "ui_gradient", "ui_vignette", "ui_stripes", "ui_heart", "ui_circle", "ui_rays", "ui_ribbon",
+            "ui_burst", "ui_bubble", "ui_frame", "ui_focus",
         };
-        foreach (var n in names)
+        var paths = new List<string>();
+        foreach (var n in names) paths.Add(ArtDir + n + ".png");
+        foreach (var c in CharFiles) { paths.Add(CharDir + "char_" + c + ".png"); paths.Add(CharDir + "face_" + c + ".png"); }
+        foreach (var path in paths)
         {
-            string path = ArtDir + n + ".png";
+            string n = System.IO.Path.GetFileNameWithoutExtension(path);
             var ti = AssetImporter.GetAtPath(path) as TextureImporter;
             if (ti == null) { Debug.LogWarning("[Rift Hockey] Sprite tidak ditemukan: " + path); continue; }
             ti.textureType = TextureImporterType.Sprite;
@@ -159,6 +174,9 @@ public static class RiftMenuBuilder
         sPill = L("ui_pill"); sPillFill = L("ui_pill_fill"); sBox = L("ui_box"); sCheck = L("ui_check");
         sGlow = L("ui_glow"); sSpark = L("ui_spark"); sGradient = L("ui_gradient"); sVignette = L("ui_vignette");
         sHeart = L("ui_heart"); sCircle = L("ui_circle"); sRays = L("ui_rays"); sRibbon = L("ui_ribbon");
+        sBurst = L("ui_burst"); sBubble = L("ui_bubble"); sFrame = L("ui_frame"); sFocus = L("ui_focus");
+        faces = Array.ConvertAll(CharFiles, c => AssetDatabase.LoadAssetAtPath<Sprite>(CharDir + "face_" + c + ".png"));
+        portraits = Array.ConvertAll(CharFiles, c => AssetDatabase.LoadAssetAtPath<Sprite>(CharDir + "char_" + c + ".png"));
     }
 
     internal static Sprite LargestSprite(string path)
@@ -339,13 +357,13 @@ public static class RiftMenuBuilder
         // Outline gelap tebal + bayangan jatuh, seperti teks di splash art.
         mat.SetColor(ShaderUtilities.ID_FaceColor, Color.white);
         mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
-        mat.SetColor(ShaderUtilities.ID_OutlineColor, Ink);
+        mat.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
         mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.42f);
         mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.12f);
         mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-        mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.02f, 0.04f, 0.1f, 0.9f));
-        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
-        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.5f);
+        mat.SetColor(ShaderUtilities.ID_UnderlayColor, Color.black);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.45f);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.55f);
         mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.5f);
         mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0f);
         ShaderUtilities.UpdateShaderRatios(mat);
@@ -454,28 +472,28 @@ public static class RiftMenuBuilder
         // Layout "versus" (sketsa 2026-12-19): baris atas = Player (preview kiri, V P B, Random kanan),
         // "VS" di tengah, baris bawah = AI (Random kiri, V P B, preview kanan).
         var chr = MakeScreen("CharacterScreen", root);
-        Dim(chr.transform, 0.72f);
+        Dim(chr.transform, 0.88f);
         var cTitle = New("Title", chr.transform);
         Anchor(cTitle, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -95), new Vector2(1200, 110));
         Txt(cTitle, "SELECT CHARACTER", 84, Color.white);
 
-        Color aiBlue = Hex("3E96FF");
+        Color aiBlue = AiSide;
         const float topY = 195f, botY = -225f;
         float[] cols = { -250f, -20f, 210f };
 
-        menu.PlayerPreview = Preview(chr.transform, "PlayerPreview", "PLAYER", Red, new Vector2(-650, topY));
+        menu.PlayerPreview = Preview(chr.transform, "PlayerPreview", "PLAYER", PlayerSide, new Vector2(-650, topY));
         var playerCards = new List<CharacterCard>();
         for (int i = 0; i < CharacterData.Count; i++)
             playerCards.Add(CharCard(chr.transform, menu, false, i, cols[i], topY));
         playerCards.Add(RandomCard(chr.transform, menu, false, 480f, topY));
         menu.PlayerCharacterCards = playerCards.ToArray();
 
-        var vsGlow = Img(New("VsGlow", chr.transform), sGlow, new Color(Gold.r, Gold.g, Gold.b, 0.35f), false);
-        Anchor(vsGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-20, -15), new Vector2(420, 300));
+        var vsGlow = Img(New("VsGlow", chr.transform), sBurst, Red, false);
+        Anchor(vsGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-20, -15), new Vector2(380, 250));
         vsGlow.raycastTarget = false;
         var vs = New("Vs", chr.transform);
         Anchor(vs, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-20, -15), new Vector2(380, 180));
-        var vsTxt = Txt(vs, "VS", 150, Gold);
+        var vsTxt = Txt(vs, "VS", 130, Gold);
         vsTxt.enableWordWrapping = false;
 
         var aiCards = new List<CharacterCard>();
@@ -496,7 +514,7 @@ public static class RiftMenuBuilder
         menu.CharacterNextButton = cNext;
         // ---------- DIFFICULTY ----------
         var diff = MakeScreen("DifficultyScreen", root);
-        Dim(diff.transform, 0.72f);
+        Dim(diff.transform, 0.88f);
         ScreenTitle(diff.transform, "SELECT DIFFICULTY", "Choose your AI opponent");
 
         var cards = new List<DifficultyCard>();
@@ -520,7 +538,7 @@ public static class RiftMenuBuilder
 
         // ---------- HOW TO PLAY ----------
         var howScreen = MakeScreen("HowToPlayScreen", root);
-        Dim(howScreen.transform, 0.72f);
+        Dim(howScreen.transform, 0.88f);
         ScreenTitle(howScreen.transform, "HOW TO PLAY", "Master the rink in three steps");
         HowCard(howScreen.transform, "MoveCard", "MOVE", Cyan, AssetDatabase.LoadAssetAtPath<Sprite>(PlayerRedPath), Color.white, 140, -480, 0.05f,
             "Your red striker follows the mouse. Swing fast for power shots. Press SHIFT to use your character's skill!");
@@ -543,13 +561,13 @@ public static class RiftMenuBuilder
 
         var settingsMenu = set.gameObject.AddComponent<SettingsMenu>();
         Label(panel, "MASTER VOLUME", new Vector2(-400, 60));
-        settingsMenu.VolumeSlider = SliderUI(panel, new Vector2(150, 60), new Vector2(420, 44));
+        settingsMenu.VolumeSlider = SliderUI(panel, new Vector2(145, 60), new Vector2(320, 44));
         var volVal = New("VolumeValue", panel);
-        Anchor(volVal, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(410, 60), new Vector2(120, 60));
-        settingsMenu.VolumeValue = Txt(volVal, "80%", 44, Gold, false, TextAlignmentOptions.Right);
+        Anchor(volVal, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(368, 60), new Vector2(110, 60));
+        settingsMenu.VolumeValue = Txt(volVal, "80%", 44, Gold, true, TextAlignmentOptions.Right);
 
         Label(panel, "FULLSCREEN", new Vector2(-400, -50));
-        settingsMenu.FullscreenToggle = ToggleUI(panel, new Vector2(-22, -50));
+        settingsMenu.FullscreenToggle = ToggleUI(panel, new Vector2(23, -50));
 
         var sBack = Btn(panel, "BackButton", "BACK", Cyan, new Vector2(300, 96), 46, MenuButtonFx.ClickSound.Back);
         Anchor(sBack.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 95), new Vector2(300, 96));
@@ -564,7 +582,7 @@ public static class RiftMenuBuilder
         Txt(qTitle, "QUIT GAME?", 80, Color.white);
         var qSub = New("Message", qPanel);
         Anchor(qSub, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(680, 90));
-        Txt(qSub, "Are you sure you want to leave the rink?", 36, TextSoft, false);
+        Txt(qSub, "Are you sure you want to leave the rink?", 36, TextInk, false);
         var no = Btn(qPanel, "NoButton", "NO", Navy, new Vector2(260, 96), 50, MenuButtonFx.ClickSound.Back);
         Anchor(no.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(-150, 95), new Vector2(260, 96));
         UnityEventTools.AddPersistentListener(no.onClick, menu.OpenMain);
@@ -574,11 +592,13 @@ public static class RiftMenuBuilder
 
         // ---------- LOADING ----------
         var load = MakeScreen("LoadingScreen", root);
-        var lbg = Img(New("Backdrop", load.transform), null, Hex("070D1E"), false);
+        var lbg = Img(New("Backdrop", load.transform), null, Ink, false);
         Stretch(lbg.rectTransform);
         var lTitle = New("Title", load.transform);
         Anchor(lTitle, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1000, 110));
         Txt(lTitle, "LOADING", 96, Color.white);
+        var lFocus = Img(New("Focus", load.transform), sFocus, new Color(1f, 1f, 1f, 0.1f), false);
+        Stretch(lFocus.rectTransform); lFocus.raycastTarget = false;
 
         var track = Img(New("ProgressBar", load.transform), sPill, NavyDark, true);
         Anchor(track.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(900, 44));
@@ -600,6 +620,7 @@ public static class RiftMenuBuilder
         Anchor(ver, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-36, 24), new Vector2(300, 44));
         menu.VersionText = Txt(ver, "v1.0", 30, TextSoft, false, TextAlignmentOptions.BottomRight);
 
+        PageFrame(root);
         var faderImg = Img(New("Fader", root), null, Color.black, false);
         Stretch(faderImg.rectTransform);
         faderImg.raycastTarget = false;
@@ -657,12 +678,21 @@ public static class RiftMenuBuilder
         bg.pixelsPerUnitMultiplier = 40f / size.y; // ujung pil tetap bulat penuh
         bg.raycastTarget = false;
         var l = Stretch(New("Label", bg.transform), 24, 0, size.x * 0.45f, 0);
-        var lt = Txt(l, label, labelSize, TextSoft, false, TextAlignmentOptions.Left);
+        var lt = Txt(l, label, labelSize, TextInk, false, TextAlignmentOptions.Left);
         AutoSize(lt, labelSize * 0.7f, labelSize);
         var v = Stretch(New("Value", bg.transform), size.x * 0.4f, 2, 24, 0);
         valueText = Txt(v, value, valueSize, valueColor, true, TextAlignmentOptions.Right);
         AutoSize(valueText, valueSize * 0.65f, valueSize);
         return bg.rectTransform;
+    }
+
+    // Bingkai halaman komik di tepi layar (gutter kertas + garis tinta). Tidak menangkap klik.
+    internal static void PageFrame(Transform parent)
+    {
+        var f = Img(New("PageFrame", parent), sFrame, Color.white, true);
+        f.fillCenter = false;
+        f.raycastTarget = false;
+        Stretch(f.rectTransform);
     }
 
     internal static void AutoSize(TMP_Text t, float min, float max)
@@ -680,7 +710,7 @@ public static class RiftMenuBuilder
         Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, -20), new Vector2(430, 540));
         Entrance(rt, new Vector2(0, -80), delay);
 
-        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        var body = Img(New("Body", rt), sCard, Paper, true);
         Stretch(body.rectTransform);
         body.raycastTarget = false;
 
@@ -699,7 +729,7 @@ public static class RiftMenuBuilder
 
         var d = New("Description", body.transform);
         Anchor(d, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(370, 200));
-        Txt(d, desc, 31, TextSoft, false, TextAlignmentOptions.Top);
+        Txt(d, desc, 31, TextInk, false, TextAlignmentOptions.Top);
     }
 
     internal static DifficultyCard Card(Transform parent, MainMenu menu, AiScript.Difficulty d, string name, Color color, int level, float x,
@@ -721,7 +751,7 @@ public static class RiftMenuBuilder
         frame.raycastTarget = false;
         card.SelectedFrame = frame.gameObject;
 
-        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        var body = Img(New("Body", rt), sCard, Paper, true);
         Stretch(body.rectTransform);
 
         var header = Img(New("Header", body.transform), sCard, color, true);
@@ -732,7 +762,7 @@ public static class RiftMenuBuilder
         // Indikator tingkat kesulitan (1-3 pil)
         for (int i = 0; i < 3; i++)
         {
-            var pip = Img(New("Pip" + i, body.transform), sPill, i < level ? color : new Color(0.2f, 0.28f, 0.45f), true);
+            var pip = Img(New("Pip" + i, body.transform), sPill, i < level ? color : EmptyHeart, true);
             Anchor(pip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 74, -178), new Vector2(62, 28));
             pip.pixelsPerUnitMultiplier = 1.5f;
             pip.raycastTarget = false;
@@ -740,7 +770,7 @@ public static class RiftMenuBuilder
 
         var dtx = New("Description", body.transform);
         Anchor(dtx, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -212), new Vector2(370, 120));
-        Txt(dtx, desc, 30, TextSoft, false, TextAlignmentOptions.Top);
+        Txt(dtx, desc, 30, TextInk, false, TextAlignmentOptions.Top);
 
         card.SpeedFill = StatBar(body.transform, "SPEED", -350, color);
         card.ReactionFill = StatBar(body.transform, "REACTION", -415, color);
@@ -779,7 +809,8 @@ public static class RiftMenuBuilder
         var rt = New(name, parent);
         Anchor(rt, mid, mid, mid, pos, new Vector2(W, H));
         var p = rt.gameObject.AddComponent<CharacterPreview>();
-        p.RandomColor = Purple;
+        p.RandomColor = Red;
+        p.Faces = faces;
 
         var glow = Img(New("Glow", rt), sGlow, new Color(1f, 1f, 1f, 0.4f), false);
         Anchor(glow.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(760, 560));
@@ -789,20 +820,16 @@ public static class RiftMenuBuilder
         var frame = Img(New("Frame", rt), sCard, side, true);
         Stretch(frame.rectTransform, -10, -10, -10, -10);
         frame.raycastTarget = false;
-        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        var body = Img(New("Body", rt), sCard, Paper, true);
         Stretch(body.rectTransform);
         body.raycastTarget = false;
 
-        var disc = Img(New("IconDisc", body.transform), sCircle, Color.white, false);
-        Anchor(disc.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), mid, new Vector2(110, 6), new Vector2(170, 170));
+        var disc = Img(New("IconDisc", body.transform), faces[0], Color.white, false);
+        Anchor(disc.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), mid, new Vector2(108, 10), new Vector2(190, 190));
         disc.raycastTarget = false;
         p.Disc = disc;
-        var inner = Img(New("Inner", disc.transform), sCircle, Ink, false);
-        Anchor(inner.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(136, 136));
-        inner.raycastTarget = false;
-        p.Letter = Txt(Stretch(New("Letter", inner.transform), 0, 5, 0, 0), "V", 100, Color.white);
 
-        float left = 212, right = 20;
+        float left = 212, right = 38;
         var n = New("Name", body.transform);
         Anchor(n, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -24), new Vector2(-(left + right), 64));
         p.NameText = Txt(n, "VOLT", 56, Color.white, true, TextAlignmentOptions.Left);
@@ -810,21 +837,21 @@ public static class RiftMenuBuilder
 
         var sk = New("Skill", body.transform);
         Anchor(sk, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -92), new Vector2(-(left + right), 36));
-        p.SkillText = Txt(sk, "THUNDER STUN", 28, Color.white, false, TextAlignmentOptions.Left);
+        p.SkillText = Txt(sk, "THUNDER STUN", 28, Color.white, true, TextAlignmentOptions.Left);
         AutoSize(p.SkillText, 18, 28);
 
         var d = New("Description", body.transform);
         Anchor(d, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -134), new Vector2(-(left + right), 112));
-        p.DescriptionText = Txt(d, "", 23, TextSoft, false, TextAlignmentOptions.TopLeft);
+        p.DescriptionText = Txt(d, "", 23, TextInk, false, TextAlignmentOptions.TopLeft);
         p.DescriptionText.enableAutoSizing = true; p.DescriptionText.fontSizeMin = 16; p.DescriptionText.fontSizeMax = 23;
 
         var cd = New("Cooldown", body.transform);
         Anchor(cd, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(left, 16), new Vector2(-(left + right), 30));
-        p.CooldownText = Txt(cd, "COOLDOWN 30s", 23, Gold, false, TextAlignmentOptions.Left);
+        p.CooldownText = Txt(cd, "COOLDOWN 30s", 23, Red, false, TextAlignmentOptions.Left);
 
         var lab = New(name + "Label", parent);
         Anchor(lab, mid, mid, mid, new Vector2(pos.x, pos.y - H / 2 - 38), new Vector2(W, 58));
-        Txt(lab, label, 52, side);
+        Txt(lab, label, 52, Color.white);
         return p;
     }
 
@@ -846,18 +873,14 @@ public static class RiftMenuBuilder
 
         var body = CardShell(rt, card, color, new Vector2(340, 340));
 
-        var disc = Img(New("IconDisc", body.transform), sCircle, color, false);
-        Anchor(disc.rectTransform, mid, mid, mid, new Vector2(0, 16), new Vector2(124, 124));
+        var disc = Img(New("IconDisc", body.transform), faces[index], Color.white, false);
+        Anchor(disc.rectTransform, mid, mid, mid, new Vector2(0, 18), new Vector2(136, 136));
         disc.raycastTarget = false;
-        var inner = Img(New("Inner", disc.transform), sCircle, Ink, false);
-        Anchor(inner.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(98, 98));
-        inner.raycastTarget = false;
-        Txt(Stretch(New("Letter", inner.transform), 0, 4, 0, 0), info.Name.Substring(0, 1), 70, color);
         card.Icon = disc.rectTransform;
 
         var n = New("Name", body.transform);
-        Anchor(n, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(-16, 32));
-        Txt(n, info.Name, 27, Color.white, false);
+        Anchor(n, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(-16, 32));
+        Txt(n, info.Name, 27, TextInk, false);
 
         CardButton(rt, body, menu, forAi, index);
         return card;
@@ -874,8 +897,8 @@ public static class RiftMenuBuilder
         card.Index = GameSettings.RandomCharacter;
         card.Group = rt.gameObject.AddComponent<CanvasGroup>();
 
-        var body = CardShell(rt, card, Purple, new Vector2(440, 260));
-        body.color = Purple;
+        var body = CardShell(rt, card, Red, new Vector2(440, 260));
+        body.color = Red;
         Txt(Stretch(New("Label", body.transform), 0, 8, 0, 0), "RANDOM", 48, Color.white);
 
         CardButton(rt, body, menu, forAi, GameSettings.RandomCharacter);
@@ -896,7 +919,7 @@ public static class RiftMenuBuilder
         frame.raycastTarget = false;
         card.SelectedFrame = frame.gameObject;
 
-        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        var body = Img(New("Body", rt), sCard, Paper, true);
         Stretch(body.rectTransform);
         return body;
     }
@@ -917,8 +940,8 @@ public static class RiftMenuBuilder
     {
         var l = New(label + "Label", parent);
         Anchor(l, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(-95, y), new Vector2(170, 40));
-        Txt(l, label, 26, Color.white, false, TextAlignmentOptions.Left);
-        var track = Img(New(label + "Bar", parent), sPill, new Color(0.08f, 0.13f, 0.27f), true);
+        Txt(l, label, 26, TextInk, false, TextAlignmentOptions.Left);
+        var track = Img(New(label + "Bar", parent), sPill, NavyDark, true);
         Anchor(track.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(95, y), new Vector2(190, 26));
         track.pixelsPerUnitMultiplier = 1.6f;
         track.raycastTarget = false;
@@ -935,7 +958,7 @@ public static class RiftMenuBuilder
     {
         var rt = New("VolumeSlider", parent);
         Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
-        var bg = Img(New("Background", rt), sPill, new Color(0.06f, 0.1f, 0.22f), true);
+        var bg = Img(New("Background", rt), sPill, NavyDark, true);
         Stretch(bg.rectTransform, 0, 6, 0, 6);
         bg.pixelsPerUnitMultiplier = 1.4f;
         var fillArea = Stretch(New("Fill Area", rt), 10, 13, 22, 13);
@@ -993,7 +1016,7 @@ public static class RiftMenuBuilder
 
     internal static void Dim(Transform parent, float alpha)
     {
-        var d = Img(New("Dim", parent), null, new Color(0.02f, 0.04f, 0.1f, alpha), false);
+        var d = Img(New("Dim", parent), null, new Color(Ink.r, Ink.g, Ink.b, alpha), false);
         Stretch(d.rectTransform);
         d.raycastTarget = true; // menahan klik ke layar di belakangnya
     }

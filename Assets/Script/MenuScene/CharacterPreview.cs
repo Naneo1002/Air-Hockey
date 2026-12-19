@@ -8,6 +8,8 @@ using UnityEngine.UI;
 public class CharacterPreview : MonoBehaviour
 {
     public Image Disc;
+    [Tooltip("Wajah karakter, urut sesuai CharacterId, terakhir = Random.")]
+    public Sprite[] Faces;
     public TMP_Text Letter;
     public TMP_Text NameText;
     public TMP_Text SkillText;
@@ -47,7 +49,9 @@ public class CharacterPreview : MonoBehaviour
             Set(DescriptionText, info.Description);
             Set(CooldownText, "COOLDOWN " + Mathf.RoundToInt(CharacterData.DefaultCooldown) + "s");
         }
-        if (Disc) Disc.color = color;
+        bool hasFaces = Faces != null && Faces.Length > CharacterData.Count;
+        if (Disc && hasFaces) Disc.sprite = Faces[random ? CharacterData.Count : (int)CharacterData.Clamp(index)];
+        if (Disc) Disc.color = hasFaces ? Color.white : color;
         if (Letter) Letter.color = color;
         if (SkillText) SkillText.color = color;
         if (!first) punch = 1f;
@@ -61,8 +65,7 @@ public class CharacterPreview : MonoBehaviour
         {
             float s = 1f + 0.2f * punch * punch;
             Disc.rectTransform.localScale = new Vector3(s, s, 1f);
-            // RANDOM: ikon berputar pelan; karakter: bergoyang sedikit.
-            float rot = random ? Time.unscaledTime * -90f : 5f * Mathf.Sin(Time.unscaledTime * 2.5f);
+            float rot = 5f * Mathf.Sin(Time.unscaledTime * 2.5f);
             Disc.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
         }
         if (Glow)

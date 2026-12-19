@@ -14,8 +14,8 @@ using B = RiftMenuBuilder;
 // "SkillHUD" hasil build sebelumnya diganti.
 public static class RiftSkillBuilder
 {
-    static readonly Color PlayerColor = B.Hex("E8594A");
-    static readonly Color AiColor = B.Hex("3E96FF");
+    static readonly Color PlayerColor = B.PlayerSide;
+    static readonly Color AiColor = B.AiSide;
 
     // Suara dari paket "Casual Game Sounds U6". Ganti di Inspector CharacterSkill kalau kurang cocok.
     const string VoltSfx = "DM-CGS-28";
@@ -69,10 +69,41 @@ public static class RiftSkillBuilder
         Widget(root, "PlayerSkill", new Vector2(0, 0), new Vector2(40, 226), PlayerColor, pSkill, true);
         Widget(root, "AiSkill", new Vector2(1, 1), new Vector2(-40, -226), AiColor, aSkill, false);
 
+        BuildSfx(scene, puck);
+        LinkPortraits();
+
         string warn = "";
         if (score == null) warn += " ScoreScript tidak ditemukan: cooldown tidak di-reset saat REMATCH.";
         if (pSkill.VoltSound == null) warn += " File suara skill tidak ditemukan.";
         return "Skills: Volt/Phantom/Bastion dipasang di striker pemain dan AI (SHIFT), SkillHUD disusun." + warn;
+    }
+
+    // HUD disusun sebelum skill dipasang, jadi potret dihubungkan di sini.
+    static void LinkPortraits()
+    {
+        foreach (var p in Object.FindObjectsByType<CharacterPortrait>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var s in Object.FindObjectsByType<CharacterSkill>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (s.IsPlayer == p.IsPlayer) { p.Skill = s; EditorUtility.SetDirty(p); }
+    }
+
+    // Canvas "ComicSfx": tulisan POW! / KRAKOOM! di titik tumbukan dan saat skill dipakai. Di bawah HUD (10).
+    static void BuildSfx(Scene scene, PuckScript puck)
+    {
+        foreach (var existing in scene.GetRootGameObjects())
+            if (existing.name == "ComicSfx") Object.DestroyImmediate(existing);
+        var go = B.NewCanvas("ComicSfx", 9);
+        Object.DestroyImmediate(go.GetComponent<GraphicRaycaster>());
+        var sfx = go.AddComponent<ComicSfx>();
+        var item = B.New("Template", go.transform);
+        var mid = new Vector2(0.5f, 0.5f);
+        B.Anchor(item, mid, mid, mid, Vector2.zero, new Vector2(230, 170));
+        item.gameObject.AddComponent<CanvasGroup>();
+        var burst = B.Img(item, B.sBurst, Color.white, false);
+        burst.raycastTarget = false;
+        var t = B.Txt(B.Stretch(B.New("Text", item)), "POW!", 58, Color.white);
+        t.enableWordWrapping = false;
+        sfx.Template = item;
+        item.gameObject.SetActive(false);
     }
 
     static CharacterSkill Setup(GameObject go, bool isPlayer, CharacterId defaultCharacter)
@@ -128,7 +159,7 @@ public static class RiftSkillBuilder
         w.Glow = glow;
 
         // Lingkaran luar = cincin cooldown (Filled Radial).
-        var track = B.Img(B.New("RingTrack", rt), B.sCircle, new Color(0.05f, 0.08f, 0.18f), false);
+        var track = B.Img(B.New("RingTrack", rt), B.sCircle, B.Ink, false);
         B.Anchor(track.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(50, 0), new Vector2(92, 92));
         track.raycastTarget = false;
         var ring = B.Img(B.New("Ring", track.transform), B.sCircle, Color.white, false);
@@ -141,11 +172,12 @@ public static class RiftSkillBuilder
         ring.raycastTarget = false;
         w.Ring = ring;
 
-        var disc = B.Img(B.New("Disc", track.transform), B.sCircle, B.NavyDark, false);
-        B.Anchor(disc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72, 72));
+        var disc = B.Img(B.New("Disc", track.transform), B.faces[0], Color.white, false);
+        B.Anchor(disc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(78, 78));
         disc.raycastTarget = false;
         w.Disc = disc;
-        w.Initial = B.Txt(B.Stretch(B.New("Initial", disc.transform), 0, 3, 0, 0), "V", 46, B.Gold);
+        w.Faces = B.faces;
+        w.CooldownColor = B.EmptyHeart;
 
         var nm = B.New("Name", rt);
         B.Anchor(nm, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(112, 14), new Vector2(210, 46));
@@ -154,7 +186,7 @@ public static class RiftSkillBuilder
 
         var sk = B.New("SkillName", rt);
         B.Anchor(sk, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(112, -22), new Vector2(230, 28));
-        w.SkillText = B.Txt(sk, "THUNDER STUN", 22, B.TextSoft, false, TextAlignmentOptions.Left);
+        w.SkillText = B.Txt(sk, "THUNDER STUN", 22, B.TextInk, false, TextAlignmentOptions.Left);
         B.AutoSize(w.SkillText, 16, 22);
 
         var st = B.New("State", rt);
@@ -164,17 +196,17 @@ public static class RiftSkillBuilder
 
         if (isPlayer)
         {
-            var key = B.Img(B.New("KeyHint", rt), B.sPill, B.Gold, true);
+            var key = B.Img(B.New("KeyHint", rt), B.sPill, B.Red, true);
             B.Anchor(key.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-28, -24), new Vector2(96, 30));
             key.pixelsPerUnitMultiplier = 40f / 30f;
             key.raycastTarget = false;
-            B.Txt(B.Stretch(B.New("Label", key.transform), 0, 1, 0, 0), "SHIFT", 22, B.Ink, false);
+            B.Txt(B.Stretch(B.New("Label", key.transform), 0, 1, 0, 0), "SHIFT", 22, Color.white, false);
             w.KeyHint = key.gameObject;
         }
 
         // Garis tipis warna sisi (merah pemain / biru AI) di tepi bawah.
         var line = B.Img(B.New("SideLine", rt), B.sPillFill, sideColor, true);
-        B.Anchor(line.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(-120, 6));
+        B.Anchor(line.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 9), new Vector2(-120, 6));
         line.raycastTarget = false;
         return w;
     }

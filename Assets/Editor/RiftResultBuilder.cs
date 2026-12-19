@@ -14,8 +14,8 @@ using B = RiftMenuBuilder;
 // - Aman dijalankan berulang: "ResultUI" dan "MatchServices" hasil build sebelumnya akan diganti.
 public static class RiftResultBuilder
 {
-    static readonly Color PlayerColor = B.Hex("E8594A");
-    static readonly Color AiColor = B.Hex("3E96FF");
+    static readonly Color PlayerColor = B.PlayerSide;
+    static readonly Color AiColor = B.AiSide;
 
     [MenuItem("Rift Hockey/Build Result Screen", false, 22)]
     public static void Build()
@@ -68,16 +68,16 @@ public static class RiftResultBuilder
         rs.Ui = ui; rs.Score = score; rs.Ai = ai; rs.Clock = clock;
         rs.Group = canvasGo.AddComponent<CanvasGroup>();
         rs.PlayerColor = PlayerColor; rs.AiColor = AiColor;
-        rs.VictoryColor = B.Gold; rs.DefeatColor = B.Red; rs.VictoryRibbon = B.Cyan; rs.DefeatRibbon = B.Hex("3A4766");
+        rs.VictoryColor = B.Gold; rs.DefeatColor = B.Red; rs.VictoryRibbon = B.Cyan; rs.DefeatRibbon = B.Navy; rs.EmptyHeart = B.EmptyHeart;
         Transform root = canvasGo.transform;
 
-        var dim = B.Img(B.New("Dim", root), null, new Color(0.03f, 0.055f, 0.12f, 0.82f), false);
+        var dim = B.Img(B.New("Dim", root), null, new Color(B.Ink.r, B.Ink.g, B.Ink.b, 0.84f), false);
         B.Stretch(dim.rectTransform);
         dim.raycastTarget = true; // menahan klik ke meja di belakangnya
 
         // Efek kalah: vignette merah
         var defeat = B.Stretch(B.New("DefeatFx", root));
-        var redVig = B.Img(B.New("RedVignette", defeat), B.sVignette, new Color(1f, 0.24f, 0.2f, 0.8f), false);
+        var redVig = B.Img(B.New("RedVignette", defeat), B.sFocus, new Color(B.Red.r, B.Red.g, B.Red.b, 0.85f), false);
         B.Stretch(redVig.rectTransform);
         redVig.raycastTarget = false;
 
@@ -123,7 +123,7 @@ public static class RiftResultBuilder
 
         var caption = B.New("GoalsCaption", card.rectTransform);
         Center(caption, new Vector2(0, 80), new Vector2(300, 40));
-        B.Txt(caption, "GOALS", 30, B.TextSoft, false);
+        B.Txt(caption, "GOALS", 30, B.TextInk, false);
         var scoreRt = B.New("Score", card.rectTransform);
         Center(scoreRt, new Vector2(0, -10), new Vector2(360, 130));
         rs.ScoreText = B.Txt(scoreRt, "0 : 0", 110, B.Gold);
@@ -183,7 +183,7 @@ public static class RiftResultBuilder
     static RectTransform Side(RectTransform card, string name, int side, Color color, string spritePath, string label)
     {
         var ring = B.Img(B.New(name + "Portrait", card), B.sCircle, color, false);
-        Center(ring.rectTransform, new Vector2(510 * side, 0), new Vector2(150, 150));
+        Center(ring.rectTransform, new Vector2(500 * side, 0), new Vector2(150, 150));
         ring.raycastTarget = false;
         var face = B.Img(B.New("Striker", ring.transform), AssetDatabase.LoadAssetAtPath<Sprite>(spritePath), Color.white, false);
         Center(face.rectTransform, Vector2.zero, new Vector2(108, 108));
@@ -199,7 +199,7 @@ public static class RiftResultBuilder
         var row = B.New(name + "Hearts", card);
         B.Anchor(row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pivot, new Vector2(415 * side, -35), new Vector2(330, 60));
         var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 8;
+        layout.spacing = 6;
         layout.childAlignment = side < 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
         layout.reverseArrangement = side > 0; // hati pertama paling dekat ke potret
         layout.childControlWidth = false; layout.childControlHeight = false;
@@ -207,7 +207,7 @@ public static class RiftResultBuilder
         for (int i = 0; i < 5; i++) // 5 hati hanya untuk pratinjau; jumlah asli mengikuti ScoreScript.StartingHealth
         {
             var h = B.Img(B.New("Heart" + i, row), B.sHeart, color, false);
-            h.rectTransform.sizeDelta = new Vector2(52, 52);
+            h.rectTransform.sizeDelta = new Vector2(46, 46);
             h.preserveAspect = true;
             h.raycastTarget = false;
         }

@@ -196,6 +196,7 @@ public class CharacterSkill : MonoBehaviour
                 break;
         }
 
+        ComicSfx.Skill(Character, Character == CharacterId.Volt ? Opponent.transform.position : Character == CharacterId.Phantom ? (Vector3)Puck.position : transform.position);
         ActiveLeft = DurationOf(Character);
         CooldownLeft = Cooldown;
         aiWait = -1f;

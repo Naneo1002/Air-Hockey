@@ -25,6 +25,19 @@ public static class RiftBuildAll
                 "Build", "Batal"))
             return;
 
+        bool failed = Run(out string log);
+        EditorUtility.DisplayDialog(failed ? "Build All UI: ada masalah" : "Build All UI selesai", log, "OK");
+    }
+
+    // Versi tanpa dialog untuk command line:
+    // Unity.exe -batchmode -quit -projectPath <folder> -executeMethod RiftBuildAll.BuildBatch
+    public static void BuildBatch()
+    {
+        if (Run(out string log)) throw new Exception("Build All UI gagal:\n" + log);
+    }
+
+    static bool Run(out string report)
+    {
         var log = new StringBuilder();
         bool failed = false;
         try
@@ -69,7 +82,8 @@ public static class RiftBuildAll
         if (sceneWarning != null) log.AppendLine(sceneWarning);
 
         Debug.Log("[Rift Hockey] Build All UI selesai.\n" + log);
-        EditorUtility.DisplayDialog(failed ? "Build All UI: ada masalah" : "Build All UI selesai", log.ToString(), "OK");
+        report = log.ToString();
+        return failed;
     }
 
     // Tombol PLAY memuat scene index 1 dan MAIN MENU memuat scene index 0.

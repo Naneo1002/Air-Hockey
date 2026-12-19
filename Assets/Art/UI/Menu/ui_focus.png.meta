@@ -1,0 +1,1612 @@
+fileFormatVersion: 2
+guid: 767d1e5f7843df34b901158dd7a3aa71
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 957570044783500816
+    second: ui_focus_0
+  - first:
+      213: 3159533478445570553
+    second: ui_focus_1
+  - first:
+      213: -1246264379568283165
+    second: ui_focus_2
+  - first:
+      213: -1136206990396619506
+    second: ui_focus_3
+  - first:
+      213: 7640422177258753215
+    second: ui_focus_4
+  - first:
+      213: -4586724445606827617
+    second: ui_focus_5
+  - first:
+      213: 4467260055375835103
+    second: ui_focus_6
+  - first:
+      213: 7277110232098367289
+    second: ui_focus_7
+  - first:
+      213: 1025823868522090666
+    second: ui_focus_8
+  - first:
+      213: 756600287752303271
+    second: ui_focus_9
+  - first:
+      213: 5373365655274205555
+    second: ui_focus_10
+  - first:
+      213: 8348219298873777969
+    second: ui_focus_11
+  - first:
+      213: 5173704124902067228
+    second: ui_focus_12
+  - first:
+      213: -4548501296125056787
+    second: ui_focus_13
+  - first:
+      213: 6639851177235511463
+    second: ui_focus_14
+  - first:
+      213: 6271070003748007030
+    second: ui_focus_15
+  - first:
+      213: -2478227750053797061
+    second: ui_focus_16
+  - first:
+      213: 1290503970640035143
+    second: ui_focus_17
+  - first:
+      213: 8550914421574029017
+    second: ui_focus_18
+  - first:
+      213: -2004751115592322111
+    second: ui_focus_19
+  - first:
+      213: -2320952874253422470
+    second: ui_focus_20
+  - first:
+      213: 713127911529993208
+    second: ui_focus_21
+  - first:
+      213: -7992966019715399577
+    second: ui_focus_22
+  - first:
+      213: 5615919847157785902
+    second: ui_focus_23
+  - first:
+      213: 6753371607838958152
+    second: ui_focus_24
+  - first:
+      213: 6303570059334915493
+    second: ui_focus_25
+  - first:
+      213: -2523954490970171792
+    second: ui_focus_26
+  - first:
+      213: 3785170587922452998
+    second: ui_focus_27
+  - first:
+      213: 4399627714751835890
+    second: ui_focus_28
+  - first:
+      213: 8056866143198239653
+    second: ui_focus_29
+  - first:
+      213: -548704359141309713
+    second: ui_focus_30
+  - first:
+      213: 28171546775203690
+    second: ui_focus_31
+  - first:
+      213: -4567184181547838892
+    second: ui_focus_32
+  - first:
+      213: -3162014640989901561
+    second: ui_focus_33
+  - first:
+      213: 799857281231606952
+    second: ui_focus_34
+  - first:
+      213: -9207721410535713016
+    second: ui_focus_35
+  - first:
+      213: 336090529426712799
+    second: ui_focus_36
+  - first:
+      213: -6909623877739868296
+    second: ui_focus_37
+  - first:
+      213: 8531785415734675125
+    second: ui_focus_38
+  - first:
+      213: -2898621801962148814
+    second: ui_focus_39
+  - first:
+      213: -5394053158531399882
+    second: ui_focus_40
+  - first:
+      213: 3152012948910499131
+    second: ui_focus_41
+  - first:
+      213: -6408700456340745550
+    second: ui_focus_42
+  - first:
+      213: -6825152372967819322
+    second: ui_focus_43
+  - first:
+      213: -2619580974957013517
+    second: ui_focus_44
+  - first:
+      213: 4685806363536777530
+    second: ui_focus_45
+  - first:
+      213: -1831006316958410102
+    second: ui_focus_46
+  - first:
+      213: 3339204966749540818
+    second: ui_focus_47
+  - first:
+      213: -7100246053351077329
+    second: ui_focus_48
+  - first:
+      213: -3357631480458535257
+    second: ui_focus_49
+  - first:
+      213: 5244538656532170481
+    second: ui_focus_50
+  - first:
+      213: 4101884383680204229
+    second: ui_focus_51
+  - first:
+      213: 7802796410118017289
+    second: ui_focus_52
+  - first:
+      213: -8215814185907695756
+    second: ui_focus_53
+  - first:
+      213: 3467770920222593207
+    second: ui_focus_54
+  - first:
+      213: -2694293719832699260
+    second: ui_focus_55
+  - first:
+      213: 4764582254047323952
+    second: ui_focus_56
+  - first:
+      213: 4149494536586039247
+    second: ui_focus_57
+  - first:
+      213: 8698492789354288763
+    second: ui_focus_58
+  - first:
+      213: -4437773420442299947
+    second: ui_focus_59
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ui_focus_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 626
+        width: 173
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01e10eed1e8f94d00800000000000000
+      internalID: 957570044783500816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_1
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 598
+        width: 201
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f9d3be65fae8db20800000000000000
+      internalID: 3159533478445570553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_2
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 579
+        width: 202
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e12c97562164bee0800000000000000
+      internalID: -1246264379568283165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_3
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 595
+        width: 129
+        height: 125
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05081a13c16b30f0800000000000000
+      internalID: -1136206990396619506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_4
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 686
+        width: 26
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbc46815d7b380a60800000000000000
+      internalID: 7640422177258753215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_5
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 637
+        width: 45
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9921011b6ea850c0800000000000000
+      internalID: -4586724445606827617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_6
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 651
+        width: 62
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdfe7ff0a55eefd30800000000000000
+      internalID: 4467260055375835103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_7
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 658
+        width: 7
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9376597433d7df460800000000000000
+      internalID: 7277110232098367289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_8
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 625
+        width: 22
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa050659f557c3e00800000000000000
+      internalID: 1025823868522090666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_9
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 617
+        width: 49
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a23f6cf3fbff7a00800000000000000
+      internalID: 756600287752303271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_10
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 632
+        width: 72
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37137ea1897029a40800000000000000
+      internalID: 5373365655274205555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_11
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 615
+        width: 110
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13f9e68b835dad370800000000000000
+      internalID: 8348219298873777969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_12
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 598
+        width: 173
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1cc2c97d70bcc740800000000000000
+      internalID: 5173704124902067228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_13
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 588
+        width: 215
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de8ef009b2a70e0c0800000000000000
+      internalID: -4548501296125056787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_14
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 609
+        width: 191
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a8f49c577d752c50800000000000000
+      internalID: 6639851177235511463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 588
+        width: 174
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67ce10f51f0570750800000000000000
+      internalID: 6271070003748007030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 569
+        width: 136
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b332785ddf09b9dd0800000000000000
+      internalID: -2478227750053797061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_17
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 531
+        width: 242
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74dfa3f168ac8e110800000000000000
+      internalID: 1290503970640035143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_18
+      rect:
+        serializedVersion: 2
+        x: 1073
+        y: 529
+        width: 207
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9de4faa9c53faa670800000000000000
+      internalID: 8550914421574029017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 532
+        width: 141
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c33d046b71bd24e0800000000000000
+      internalID: -2004751115592322111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 471
+        width: 239
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a70f3b568a15acfd0800000000000000
+      internalID: -2320952874253422470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_21
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 468
+        width: 240
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f35926ae0a85e900800000000000000
+      internalID: 713127911529993208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_22
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 524
+        width: 105
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 760881de0c7431190800000000000000
+      internalID: -7992966019715399577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 454
+        width: 220
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e25e7e8b851cfed40800000000000000
+      internalID: 5615919847157785902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 426
+        width: 185
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 842237942bbc8bd50800000000000000
+      internalID: 6753371607838958152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_25
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 458
+        width: 122
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a5127b3297ca7750800000000000000
+      internalID: 6303570059334915493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_26
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 440
+        width: 110
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 076987053cc19fcd0800000000000000
+      internalID: -2523954490970171792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_27
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 411
+        width: 188
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 602df535890a78430800000000000000
+      internalID: 3785170587922452998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 390
+        width: 139
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fe2fb9a81e9e0d30800000000000000
+      internalID: 4399627714751835890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_29
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 391
+        width: 166
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5abd334f11dbfcf60800000000000000
+      internalID: 8056866143198239653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 168
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe28ca2ea4c9268f0800000000000000
+      internalID: -548704359141309713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_31
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 352
+        width: 90
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6f2f4e5fd5146000800000000000000
+      internalID: 28171546775203690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 309
+        width: 160
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 452de035f2a1e90c0800000000000000
+      internalID: -4567184181547838892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_33
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 318
+        width: 184
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70d6635ef644e14d0800000000000000
+      internalID: -3162014640989901561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 292
+        width: 67
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a4d1de95f9a91b00800000000000000
+      internalID: 799857281231606952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_35
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 271
+        width: 196
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8079246692a973080800000000000000
+      internalID: -9207721410535713016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 247
+        width: 100
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd82ada4e880aa400800000000000000
+      internalID: 336090529426712799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_37
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 218
+        width: 47
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87f02c321b51c10a0800000000000000
+      internalID: -6909623877739868296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_38
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 180
+        width: 132
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b649bcd1adf66670800000000000000
+      internalID: 8531785415734675125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_39
+      rect:
+        serializedVersion: 2
+        x: 1241
+        y: 219
+        width: 39
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ce7d324d606c7d0800000000000000
+      internalID: -2898621801962148814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 68
+        width: 280
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63f79223b397425b0800000000000000
+      internalID: -5394053158531399882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_41
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 20
+        width: 276
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b35ed33b3133ebb20800000000000000
+      internalID: 3152012948910499131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_42
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 0
+        width: 260
+        height: 165
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b21de3c3e8bf07a0800000000000000
+      internalID: -6408700456340745550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_43
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 1
+        width: 290
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c7b657f3103841a0800000000000000
+      internalID: -6825152372967819322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_44
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 165
+        width: 138
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f5d05f7bf065abd0800000000000000
+      internalID: -2619580974957013517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_45
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 144
+        width: 74
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a31efd8af04570140800000000000000
+      internalID: 4685806363536777530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_46
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 0
+        width: 214
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a9230b475f696e0800000000000000
+      internalID: -1831006316958410102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_47
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 0
+        width: 129
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d19353b93d375e20800000000000000
+      internalID: 3339204966749540818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_48
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 0
+        width: 149
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2ac32c45dbd67d90800000000000000
+      internalID: -7100246053351077329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_49
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 0
+        width: 60
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ae999045fb4761d0800000000000000
+      internalID: -3357631480458535257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_50
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 43
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f687611f1858c840800000000000000
+      internalID: 5244538656532170481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_51
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 0
+        width: 21
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cd0bfe3d12dce830800000000000000
+      internalID: 4101884383680204229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_52
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 0
+        width: 13
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90117c77ef9194c60800000000000000
+      internalID: 7802796410118017289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_53
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 0
+        width: 12
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47f4b54f6809bfd80800000000000000
+      internalID: -8215814185907695756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_54
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 0
+        width: 42
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b01c46674fff1030800000000000000
+      internalID: 3467770920222593207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_55
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 0
+        width: 65
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48e5ec40322fb9ad0800000000000000
+      internalID: -2694293719832699260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_56
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 0
+        width: 52
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037ee93f0523f1240800000000000000
+      internalID: 4764582254047323952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_57
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 0
+        width: 40
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcf82aacb47f59930800000000000000
+      internalID: 4149494536586039247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_58
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 0
+        width: 78
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7652c6fa1147b870800000000000000
+      internalID: 8698492789354288763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_focus_59
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 0
+        width: 210
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d1ddd0269cd962c0800000000000000
+      internalID: -4437773420442299947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      ui_focus_0: 957570044783500816
+      ui_focus_1: 3159533478445570553
+      ui_focus_10: 5373365655274205555
+      ui_focus_11: 8348219298873777969
+      ui_focus_12: 5173704124902067228
+      ui_focus_13: -4548501296125056787
+      ui_focus_14: 6639851177235511463
+      ui_focus_15: 6271070003748007030
+      ui_focus_16: -2478227750053797061
+      ui_focus_17: 1290503970640035143
+      ui_focus_18: 8550914421574029017
+      ui_focus_19: -2004751115592322111
+      ui_focus_2: -1246264379568283165
+      ui_focus_20: -2320952874253422470
+      ui_focus_21: 713127911529993208
+      ui_focus_22: -7992966019715399577
+      ui_focus_23: 5615919847157785902
+      ui_focus_24: 6753371607838958152
+      ui_focus_25: 6303570059334915493
+      ui_focus_26: -2523954490970171792
+      ui_focus_27: 3785170587922452998
+      ui_focus_28: 4399627714751835890
+      ui_focus_29: 8056866143198239653
+      ui_focus_3: -1136206990396619506
+      ui_focus_30: -548704359141309713
+      ui_focus_31: 28171546775203690
+      ui_focus_32: -4567184181547838892
+      ui_focus_33: -3162014640989901561
+      ui_focus_34: 799857281231606952
+      ui_focus_35: -9207721410535713016
+      ui_focus_36: 336090529426712799
+      ui_focus_37: -6909623877739868296
+      ui_focus_38: 8531785415734675125
+      ui_focus_39: -2898621801962148814
+      ui_focus_4: 7640422177258753215
+      ui_focus_40: -5394053158531399882
+      ui_focus_41: 3152012948910499131
+      ui_focus_42: -6408700456340745550
+      ui_focus_43: -6825152372967819322
+      ui_focus_44: -2619580974957013517
+      ui_focus_45: 4685806363536777530
+      ui_focus_46: -1831006316958410102
+      ui_focus_47: 3339204966749540818
+      ui_focus_48: -7100246053351077329
+      ui_focus_49: -3357631480458535257
+      ui_focus_5: -4586724445606827617
+      ui_focus_50: 5244538656532170481
+      ui_focus_51: 4101884383680204229
+      ui_focus_52: 7802796410118017289
+      ui_focus_53: -8215814185907695756
+      ui_focus_54: 3467770920222593207
+      ui_focus_55: -2694293719832699260
+      ui_focus_56: 4764582254047323952
+      ui_focus_57: 4149494536586039247
+      ui_focus_58: 8698492789354288763
+      ui_focus_59: -4437773420442299947
+      ui_focus_6: 4467260055375835103
+      ui_focus_7: 7277110232098367289
+      ui_focus_8: 1025823868522090666
+      ui_focus_9: 756600287752303271
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

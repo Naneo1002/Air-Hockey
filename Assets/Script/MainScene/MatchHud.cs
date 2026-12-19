@@ -13,6 +13,7 @@ public class MatchHud : MonoBehaviour
 
     [Header("Banner gol")]
     public CanvasGroup GoalBanner;
+    public UnityEngine.UI.Image GoalBurst;
     public TMP_Text GoalTitle;
     public TMP_Text GoalSubtitle;
     public Color PlayerColor = new Color(0.91f, 0.35f, 0.29f);
@@ -64,7 +65,8 @@ public class MatchHud : MonoBehaviour
     {
         if (!GoalBanner || !isActiveAndEnabled) return;
         if (GoalTitle) GoalTitle.text = title;
-        if (GoalSubtitle) { GoalSubtitle.text = sub; GoalSubtitle.color = color; }
+        if (GoalBurst) GoalBurst.color = color;
+        if (GoalSubtitle) { GoalSubtitle.text = sub; GoalSubtitle.color = Color.white; }
         if (bannerRoutine != null) StopCoroutine(bannerRoutine);
         bannerRoutine = StartCoroutine(Banner());
     }
