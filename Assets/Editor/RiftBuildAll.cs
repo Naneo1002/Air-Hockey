@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 // Satu tombol untuk menyusun semua UI: Rift Hockey > Build All UI.
-// Urutan: font & sprite -> Main Menu -> HUD + layar VICTORY/DEFEAT + hitung mundur di scene main -> kembali ke Main Menu.
+// Urutan: font & sprite -> Main Menu -> HUD + layar VICTORY/DEFEAT + hitung mundur + skill karakter di scene main -> kembali ke Main Menu.
 public static class RiftBuildAll
 {
     [MenuItem("Rift Hockey/Build All UI", false, 0)]
@@ -16,10 +16,11 @@ public static class RiftBuildAll
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!EditorUtility.DisplayDialog("Build All UI",
                 "Semua UI akan disusun ulang:\n" +
-                "- Main Menu (termasuk How to Play dan rekor)\n" +
+                "- Main Menu (termasuk pilih karakter, How to Play dan rekor)\n" +
                 "- HUD pertandingan\n" +
                 "- Layar VICTORY / DEFEAT\n" +
-                "- Hitung mundur 3-2-1-GO! di awal pertandingan\n\n" +
+                "- Hitung mundur 3-2-1-GO! di awal pertandingan\n" +
+                "- Skill karakter (SHIFT) + indikator skill di HUD\n\n" +
                 "Scene 'Main Menu' dan 'main' akan dibuka lalu disimpan. UI lama tidak dihapus, hanya dinonaktifkan (OLD_).\nLanjutkan?",
                 "Build", "Batal"))
             return;
@@ -39,10 +40,12 @@ public static class RiftBuildAll
             string hud = RiftHudBuilder.BuildInScene(scene);
             string result = RiftResultBuilder.BuildInScene(scene);
             string countdown = RiftCountdownBuilder.BuildInScene(scene);
+            string skills = RiftSkillBuilder.BuildInScene(scene);
             log.AppendLine(hud);
             log.AppendLine(result);
             log.AppendLine(countdown);
-            failed = hud.Contains("GAGAL") || result.Contains("GAGAL") || countdown.Contains("GAGAL");
+            log.AppendLine(skills);
+            failed = hud.Contains("GAGAL") || result.Contains("GAGAL") || countdown.Contains("GAGAL") || skills.Contains("GAGAL");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
 

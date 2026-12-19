@@ -435,7 +435,7 @@ public static class RiftMenuBuilder
         Anchor(play.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 270), new Vector2(560, 140));
         play.GetComponent<MenuButtonFx>().IdleBob = true;
         Entrance(play.transform, new Vector2(0, -90), 0.05f);
-        UnityEventTools.AddPersistentListener(play.onClick, menu.OpenDifficulty);
+        UnityEventTools.AddPersistentListener(play.onClick, menu.OpenCharacterSelect);
 
         var how = SmallButton(main.transform, "HowToPlayButton", "HOW TO PLAY", Navy, -330, 0.14f);
         UnityEventTools.AddPersistentListener(how.onClick, menu.OpenHowToPlay);
@@ -450,6 +450,50 @@ public static class RiftMenuBuilder
         Entrance(record, new Vector2(-80, 0), 0.3f, false);
         menu.RecordText = recordValue;
 
+        // ---------- CHARACTER ----------
+        // Layout "versus" (sketsa 2026-12-19): baris atas = Player (preview kiri, V P B, Random kanan),
+        // "VS" di tengah, baris bawah = AI (Random kiri, V P B, preview kanan).
+        var chr = MakeScreen("CharacterScreen", root);
+        Dim(chr.transform, 0.72f);
+        var cTitle = New("Title", chr.transform);
+        Anchor(cTitle, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -95), new Vector2(1200, 110));
+        Txt(cTitle, "SELECT CHARACTER", 84, Color.white);
+
+        Color aiBlue = Hex("3E96FF");
+        const float topY = 195f, botY = -225f;
+        float[] cols = { -250f, -20f, 210f };
+
+        menu.PlayerPreview = Preview(chr.transform, "PlayerPreview", "PLAYER", Red, new Vector2(-650, topY));
+        var playerCards = new List<CharacterCard>();
+        for (int i = 0; i < CharacterData.Count; i++)
+            playerCards.Add(CharCard(chr.transform, menu, false, i, cols[i], topY));
+        playerCards.Add(RandomCard(chr.transform, menu, false, 480f, topY));
+        menu.PlayerCharacterCards = playerCards.ToArray();
+
+        var vsGlow = Img(New("VsGlow", chr.transform), sGlow, new Color(Gold.r, Gold.g, Gold.b, 0.35f), false);
+        Anchor(vsGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-20, -15), new Vector2(420, 300));
+        vsGlow.raycastTarget = false;
+        var vs = New("Vs", chr.transform);
+        Anchor(vs, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-20, -15), new Vector2(380, 180));
+        var vsTxt = Txt(vs, "VS", 150, Gold);
+        vsTxt.enableWordWrapping = false;
+
+        var aiCards = new List<CharacterCard>();
+        aiCards.Add(RandomCard(chr.transform, menu, true, -520f, botY));
+        for (int i = 0; i < CharacterData.Count; i++)
+            aiCards.Add(CharCard(chr.transform, menu, true, i, cols[i], botY));
+        menu.AiCharacterCards = aiCards.ToArray();
+        menu.AiPreview = Preview(chr.transform, "AiPreview", "AI", aiBlue, new Vector2(650, botY));
+
+        var cBack = Btn(chr.transform, "BackButton", "BACK", Navy, new Vector2(260, 92), 44, MenuButtonFx.ClickSound.Back);
+        Anchor(cBack.transform as RectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(210, 95), new Vector2(260, 92));
+        UnityEventTools.AddPersistentListener(cBack.onClick, menu.OpenMain);
+
+        var cNext = Btn(chr.transform, "NextButton", "NEXT", Gold, new Vector2(360, 104), 62, MenuButtonFx.ClickSound.Confirm);
+        Anchor(cNext.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(-20, 92), new Vector2(360, 104));
+        cNext.GetComponent<MenuButtonFx>().IdleBob = true;
+        UnityEventTools.AddPersistentListener(cNext.onClick, menu.OpenDifficulty);
+        menu.CharacterNextButton = cNext;
         // ---------- DIFFICULTY ----------
         var diff = MakeScreen("DifficultyScreen", root);
         Dim(diff.transform, 0.72f);
@@ -466,7 +510,7 @@ public static class RiftMenuBuilder
 
         var dBack = Btn(diff.transform, "BackButton", "BACK", Navy, new Vector2(260, 92), 44, MenuButtonFx.ClickSound.Back);
         Anchor(dBack.transform as RectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(210, 95), new Vector2(260, 92));
-        UnityEventTools.AddPersistentListener(dBack.onClick, menu.OpenMain);
+        UnityEventTools.AddPersistentListener(dBack.onClick, menu.OpenCharacterSelect);
 
         var start = Btn(diff.transform, "StartButton", "START", Gold, new Vector2(420, 120), 70, MenuButtonFx.ClickSound.Confirm);
         Anchor(start.transform as RectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-290, 105), new Vector2(420, 120));
@@ -479,7 +523,7 @@ public static class RiftMenuBuilder
         Dim(howScreen.transform, 0.72f);
         ScreenTitle(howScreen.transform, "HOW TO PLAY", "Master the rink in three steps");
         HowCard(howScreen.transform, "MoveCard", "MOVE", Cyan, AssetDatabase.LoadAssetAtPath<Sprite>(PlayerRedPath), Color.white, 140, -480, 0.05f,
-            "Your red striker follows the mouse. No speed limit: the faster your hand, the harder you hit.");
+            "Your red striker follows the mouse. Swing fast for power shots. Press SHIFT to use your character's skill!");
         HowCard(howScreen.transform, "ScoreCard", "SCORE", Gold, AssetDatabase.LoadAssetAtPath<Sprite>(PuckPath), Color.white, 140, 0, 0.12f,
             "Knock the puck into the AI goal at the top. Guard your own goal at the bottom.");
         HowCard(howScreen.transform, "SurviveCard", "SURVIVE", Red, sHeart, Red, 130, 480, 0.19f,
@@ -565,11 +609,12 @@ public static class RiftMenuBuilder
         // ---------- Wiring ----------
         menu.TitleScreen = title; menu.MainScreen = main; menu.DifficultyScreen = diff;
         menu.SettingsScreen = set; menu.QuitScreen = q; menu.LoadingScreen = load; menu.HowToPlayScreen = howScreen;
+        menu.CharacterScreen = chr;
         menu.Fader = fader;
         menu.MainFirst = play; menu.SettingsFirst = settingsMenu.VolumeSlider; menu.QuitFirst = no; menu.HowToPlayFirst = gotIt;
 
         // Saat di Editor, tampilkan layar utama supaya mudah dilihat; script akan mengatur ulang saat Play.
-        foreach (var g in new[] { title, diff, set, q, load, howScreen }) g.gameObject.SetActive(false);
+        foreach (var g in new[] { title, chr, diff, set, q, load, howScreen }) g.gameObject.SetActive(false);
 
         EditorUtility.SetDirty(menu);
         Selection.activeGameObject = controllerGo;
@@ -724,6 +769,148 @@ public static class RiftMenuBuilder
         UnityEventTools.AddIntPersistentListener(btn.onClick, menu.SelectDifficulty, (int)d);
         card.SetSelected(false);
         return card;
+    }
+
+    // Kotak preview besar karakter yang sedang dipilih, dengan label sisi (PLAYER / AI) di bawahnya.
+    internal static CharacterPreview Preview(Transform parent, string name, string label, Color side, Vector2 pos)
+    {
+        const float W = 440, H = 300;
+        var mid = new Vector2(0.5f, 0.5f);
+        var rt = New(name, parent);
+        Anchor(rt, mid, mid, mid, pos, new Vector2(W, H));
+        var p = rt.gameObject.AddComponent<CharacterPreview>();
+        p.RandomColor = Purple;
+
+        var glow = Img(New("Glow", rt), sGlow, new Color(1f, 1f, 1f, 0.4f), false);
+        Anchor(glow.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(760, 560));
+        glow.raycastTarget = false;
+        p.Glow = glow;
+
+        var frame = Img(New("Frame", rt), sCard, side, true);
+        Stretch(frame.rectTransform, -10, -10, -10, -10);
+        frame.raycastTarget = false;
+        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        Stretch(body.rectTransform);
+        body.raycastTarget = false;
+
+        var disc = Img(New("IconDisc", body.transform), sCircle, Color.white, false);
+        Anchor(disc.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), mid, new Vector2(110, 6), new Vector2(170, 170));
+        disc.raycastTarget = false;
+        p.Disc = disc;
+        var inner = Img(New("Inner", disc.transform), sCircle, Ink, false);
+        Anchor(inner.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(136, 136));
+        inner.raycastTarget = false;
+        p.Letter = Txt(Stretch(New("Letter", inner.transform), 0, 5, 0, 0), "V", 100, Color.white);
+
+        float left = 212, right = 20;
+        var n = New("Name", body.transform);
+        Anchor(n, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -24), new Vector2(-(left + right), 64));
+        p.NameText = Txt(n, "VOLT", 56, Color.white, true, TextAlignmentOptions.Left);
+        AutoSize(p.NameText, 36, 56);
+
+        var sk = New("Skill", body.transform);
+        Anchor(sk, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -92), new Vector2(-(left + right), 36));
+        p.SkillText = Txt(sk, "THUNDER STUN", 28, Color.white, false, TextAlignmentOptions.Left);
+        AutoSize(p.SkillText, 18, 28);
+
+        var d = New("Description", body.transform);
+        Anchor(d, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(left, -134), new Vector2(-(left + right), 112));
+        p.DescriptionText = Txt(d, "", 23, TextSoft, false, TextAlignmentOptions.TopLeft);
+        p.DescriptionText.enableAutoSizing = true; p.DescriptionText.fontSizeMin = 16; p.DescriptionText.fontSizeMax = 23;
+
+        var cd = New("Cooldown", body.transform);
+        Anchor(cd, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(left, 16), new Vector2(-(left + right), 30));
+        p.CooldownText = Txt(cd, "COOLDOWN 30s", 23, Gold, false, TextAlignmentOptions.Left);
+
+        var lab = New(name + "Label", parent);
+        Anchor(lab, mid, mid, mid, new Vector2(pos.x, pos.y - H / 2 - 38), new Vector2(W, 58));
+        Txt(lab, label, 52, side);
+        return p;
+    }
+
+    // Kartu kecil berisi huruf depan karakter (V / P / B) dan namanya.
+    internal static CharacterCard CharCard(Transform parent, MainMenu menu, bool forAi, int index, float x, float y)
+    {
+        const float S = 190;
+        var info = CharacterData.Get((CharacterId)index);
+        Color color = info.Color;
+        var mid = new Vector2(0.5f, 0.5f);
+
+        var rt = New((forAi ? "Ai" : "Player") + info.Name + "Card", parent);
+        Anchor(rt, mid, mid, mid, new Vector2(x, y), new Vector2(S, S));
+        var card = rt.gameObject.AddComponent<CharacterCard>();
+        card.ForAi = forAi;
+        card.Index = index;
+        // Tanpa UiEntrance: alpha kartu diatur CharacterCard (terpilih / tidak).
+        card.Group = rt.gameObject.AddComponent<CanvasGroup>();
+
+        var body = CardShell(rt, card, color, new Vector2(340, 340));
+
+        var disc = Img(New("IconDisc", body.transform), sCircle, color, false);
+        Anchor(disc.rectTransform, mid, mid, mid, new Vector2(0, 16), new Vector2(124, 124));
+        disc.raycastTarget = false;
+        var inner = Img(New("Inner", disc.transform), sCircle, Ink, false);
+        Anchor(inner.rectTransform, mid, mid, mid, Vector2.zero, new Vector2(98, 98));
+        inner.raycastTarget = false;
+        Txt(Stretch(New("Letter", inner.transform), 0, 4, 0, 0), info.Name.Substring(0, 1), 70, color);
+        card.Icon = disc.rectTransform;
+
+        var n = New("Name", body.transform);
+        Anchor(n, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(-16, 32));
+        Txt(n, info.Name, 27, Color.white, false);
+
+        CardButton(rt, body, menu, forAi, index);
+        return card;
+    }
+
+    // Tombol RANDOM yang lebar (bisa dipilih seperti kartu).
+    internal static CharacterCard RandomCard(Transform parent, MainMenu menu, bool forAi, float x, float y)
+    {
+        var mid = new Vector2(0.5f, 0.5f);
+        var rt = New((forAi ? "Ai" : "Player") + "RandomCard", parent);
+        Anchor(rt, mid, mid, mid, new Vector2(x, y), new Vector2(250, 110));
+        var card = rt.gameObject.AddComponent<CharacterCard>();
+        card.ForAi = forAi;
+        card.Index = GameSettings.RandomCharacter;
+        card.Group = rt.gameObject.AddComponent<CanvasGroup>();
+
+        var body = CardShell(rt, card, Purple, new Vector2(440, 260));
+        body.color = Purple;
+        Txt(Stretch(New("Label", body.transform), 0, 8, 0, 0), "RANDOM", 48, Color.white);
+
+        CardButton(rt, body, menu, forAi, GameSettings.RandomCharacter);
+        return card;
+    }
+
+    // Glow + bingkai emas (saat terpilih) + badan kartu.
+    static Image CardShell(RectTransform rt, CharacterCard card, Color color, Vector2 glowSize)
+    {
+        var mid = new Vector2(0.5f, 0.5f);
+        var glow = Img(New("Glow", rt), sGlow, new Color(color.r, color.g, color.b, 0.6f), false);
+        Anchor(glow.rectTransform, mid, mid, mid, Vector2.zero, glowSize);
+        glow.raycastTarget = false;
+        card.Glow = glow;
+
+        var frame = Img(New("SelectedFrame", rt), sCard, Gold, true);
+        Stretch(frame.rectTransform, -10, -10, -10, -10);
+        frame.raycastTarget = false;
+        card.SelectedFrame = frame.gameObject;
+
+        var body = Img(New("Body", rt), sCard, NavyDark, true);
+        Stretch(body.rectTransform);
+        return body;
+    }
+
+    static void CardButton(RectTransform rt, Image body, MainMenu menu, bool forAi, int index)
+    {
+        var btn = rt.gameObject.AddComponent<Button>();
+        btn.targetGraphic = body;
+        btn.colors = Colors();
+        var fx = rt.gameObject.AddComponent<MenuButtonFx>();
+        fx.HoverScale = 1.06f;
+        if (forAi) UnityEventTools.AddIntPersistentListener(btn.onClick, menu.SelectAiCharacter, index);
+        else UnityEventTools.AddIntPersistentListener(btn.onClick, menu.SelectPlayerCharacter, index);
+        rt.GetComponent<CharacterCard>().SetSelected(false);
     }
 
     internal static RectTransform StatBar(Transform parent, string label, float y, Color color)

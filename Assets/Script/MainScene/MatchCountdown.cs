@@ -121,7 +121,12 @@ public class MatchCountdown : MonoBehaviour
         if (canvas) canvas.enabled = true;
         if (Group) Group.alpha = 1f;
         if (Subtitle)
-            Subtitle.text = Ai ? "VS " + Ai.CurrentDifficulty.ToString().ToUpperInvariant() + " AI" : "";
+        {
+            var aiSkill = Ai ? Ai.GetComponent<CharacterSkill>() : null;
+            Subtitle.text = !Ai ? "" : aiSkill
+                ? "VS " + aiSkill.Info.Name + " - " + Ai.CurrentDifficulty.ToString().ToUpperInvariant() + " AI"
+                : "VS " + Ai.CurrentDifficulty.ToString().ToUpperInvariant() + " AI";
+        }
         segT = 0f;
         Enter(0);
         if (running) Pose(seg, 0f);

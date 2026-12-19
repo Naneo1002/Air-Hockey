@@ -21,11 +21,13 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("Sembunyikan cursor OS dan kunci di dalam jendela selama pertandingan berjalan.")]
     public bool HideCursorWhilePlaying = true;
     bool cursorHidden;
+    CharacterSkill skill; // terkena stun Volt -> striker diam
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         rb.interpolation = RigidbodyInterpolation2D.None;
+        skill = GetComponent<CharacterSkill>();
         mainCamera = Camera.main;
         startingPosition = rb.position;
 
@@ -44,6 +46,7 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (skill && skill.IsStunned) return;
         rb.MovePosition(MouseTarget());
     }
 

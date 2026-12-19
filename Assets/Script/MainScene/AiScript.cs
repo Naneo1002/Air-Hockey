@@ -35,6 +35,7 @@ public class AiScript : MonoBehaviour
     private float reactionTimer;
     private float aimErrorX;
     private bool wasPuckInAiArea;
+    private CharacterSkill skill; // terkena stun Volt -> AI diam
 
     public DifficultyProfile ActiveProfile
     {
@@ -54,6 +55,7 @@ public class AiScript : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         // Fisika jalan 100 Hz (PerformanceSettings); interpolasi membuat gerak AI halus di monitor 120/144 Hz.
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        skill = GetComponent<CharacterSkill>();
         startingPosition = rb.position;
         targetPosition = startingPosition;
 
@@ -73,6 +75,7 @@ public class AiScript : MonoBehaviour
     private void FixedUpdate()
     {
         if (PuckScript.WasGoal) return;
+        if (skill && skill.IsStunned) return;
 
         DifficultyProfile profile = ActiveProfile;
         bool puckInAiArea = Puck.position.y >= puckBoundary.Down;

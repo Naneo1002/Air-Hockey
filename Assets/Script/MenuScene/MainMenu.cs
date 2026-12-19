@@ -5,11 +5,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Pengendali Main Menu: Title -> Main -> (Select Difficulty | How to Play | Settings | Quit) -> Loading -> pertandingan.
+// Pengendali Main Menu: Title -> Main -> (Select Character -> Select Difficulty | How to Play | Settings | Quit) -> Loading -> pertandingan.
 // ESC = kembali (di layar utama: buka konfirmasi keluar). Klik kanan = kembali dari sub-menu. Semua animasi memakai unscaled time.
 public class MainMenu : MonoBehaviour
 {
-    public enum MenuScreen { Title, Main, Difficulty, Settings, Quit, Loading, HowToPlay }
+    public enum MenuScreen { Title, Main, Difficulty, Settings, Quit, Loading, HowToPlay, Character }
 
     [Header("Layar (CanvasGroup)")]
     public CanvasGroup TitleScreen;
@@ -19,6 +19,7 @@ public class MainMenu : MonoBehaviour
     public CanvasGroup QuitScreen;
     public CanvasGroup LoadingScreen;
     public CanvasGroup HowToPlayScreen;
+    public CanvasGroup CharacterScreen;
     public CanvasGroup Fader;
 
     [Header("Pilihan awal untuk keyboard / gamepad")]
@@ -26,6 +27,13 @@ public class MainMenu : MonoBehaviour
     public Selectable SettingsFirst;
     public Selectable QuitFirst;
     public Selectable HowToPlayFirst;
+
+    [Header("Character")]
+    public CharacterCard[] PlayerCharacterCards;
+    public CharacterCard[] AiCharacterCards;
+    public Button CharacterNextButton;
+    public CharacterPreview PlayerPreview;
+    public CharacterPreview AiPreview;
 
     [Header("Difficulty")]
     public DifficultyCard[] Cards;
@@ -39,6 +47,10 @@ public class MainMenu : MonoBehaviour
     {
         "Every goal you concede costs 1 HP. Lose all 5 and the match is over.",
         "Your striker has no speed limit. Swing the mouse fast for a power shot.",
+        "Press SHIFT to use your character's skill. Every skill has a 30 second cooldown.",
+        "Volt's lightning freezes the enemy striker for 1.5 seconds. Shoot while they can't move!",
+        "Phantom's black mist lets the puck pass straight through the enemy striker.",
+        "Bastion doubles in size for 5 seconds. Perfect for guarding your goal.",
         "Elite AI reacts in under 0.2 seconds. Use the walls to fake it out.",
         "A puck that bounces off the wall keeps most of its speed. Bank shots are deadly.",
         "Won a match? Press NEXT on the result screen to face a tougher AI right away.",
@@ -55,6 +67,8 @@ public class MainMenu : MonoBehaviour
     private MenuScreen current;
     private bool busy;
     private AiScript.Difficulty selectedDifficulty;
+    private int selectedPlayerCharacter;
+    private int selectedAiCharacter;
 
     void Start()
     {
@@ -62,11 +76,14 @@ public class MainMenu : MonoBehaviour
         if (VersionText) VersionText.text = "v" + Application.version;
         if (RecordText) RecordText.text = GameStats.FormatRecord(GameStats.TotalWins, GameStats.TotalLosses);
 
-        foreach (var g in new[] { TitleScreen, MainScreen, DifficultyScreen, SettingsScreen, QuitScreen, LoadingScreen, HowToPlayScreen })
+        foreach (var g in new[] { TitleScreen, MainScreen, DifficultyScreen, SettingsScreen, QuitScreen, LoadingScreen, HowToPlayScreen, CharacterScreen })
             SetVisible(g, false);
 
         selectedDifficulty = GameSettings.Difficulty;
         RefreshCards();
+        selectedPlayerCharacter = GameSettings.PlayerCharacter;
+        selectedAiCharacter = GameSettings.AiCharacter;
+        RefreshCharacterCards();
 
         current = (SkipTitleScreen || titleSeen) ? MenuScreen.Main : MenuScreen.Title;
         titleSeen = true;
@@ -106,9 +123,11 @@ public class MainMenu : MonoBehaviour
     // (builder belum dijalankan), langsung masuk ke pertandingan.
     public void PlayGame()
     {
+        if (CharacterScreen != null) { Show(MenuScreen.Character); return; }
         if (DifficultyScreen == null) { SceneManager.LoadSceneAsync(GameSceneIndex); return; }
         Show(MenuScreen.Difficulty);
     }
+    public void OpenCharacterSelect() => Show(CharacterScreen != null ? MenuScreen.Character : MenuScreen.Difficulty);
     public void OpenDifficulty() => Show(MenuScreen.Difficulty);
     public void OpenSettings() => Show(MenuScreen.Settings);
     public void OpenHowToPlay() => Show(MenuScreen.HowToPlay);
@@ -121,6 +140,10 @@ public class MainMenu : MonoBehaviour
         {
             case MenuScreen.Main: MenuAudio.PlayBack(); Show(MenuScreen.Quit); break;
             case MenuScreen.Difficulty:
+                MenuAudio.PlayBack();
+                Show(CharacterScreen != null ? MenuScreen.Character : MenuScreen.Main);
+                break;
+            case MenuScreen.Character:
             case MenuScreen.Settings:
             case MenuScreen.HowToPlay:
             case MenuScreen.Quit: MenuAudio.PlayBack(); Show(MenuScreen.Main); break;
@@ -133,9 +156,25 @@ public class MainMenu : MonoBehaviour
         RefreshCards();
     }
 
+    // index -1 (GameSettings.RandomCharacter) = RANDOM.
+    public void SelectPlayerCharacter(int index)
+    {
+        selectedPlayerCharacter = Mathf.Clamp(index, GameSettings.RandomCharacter, CharacterData.Count - 1);
+        RefreshCharacterCards();
+    }
+
+    // index -1 (GameSettings.RandomCharacter) = RANDOM.
+    public void SelectAiCharacter(int index)
+    {
+        selectedAiCharacter = Mathf.Clamp(index, GameSettings.RandomCharacter, CharacterData.Count - 1);
+        RefreshCharacterCards();
+    }
+
     public void StartMatch()
     {
         if (busy) return;
+        GameSettings.PlayerCharacter = selectedPlayerCharacter;
+        GameSettings.AiCharacter = selectedAiCharacter;
         GameSettings.Difficulty = selectedDifficulty;
         GameSettings.ApplyDifficultyOnNextLoad = true;
         GameSettings.Save();
@@ -161,6 +200,18 @@ public class MainMenu : MonoBehaviour
             if (c) c.SetSelected(c.Difficulty == selectedDifficulty);
     }
 
+    private void RefreshCharacterCards()
+    {
+        if (PlayerCharacterCards != null)
+            foreach (var c in PlayerCharacterCards)
+                if (c) c.SetSelected(c.Index == selectedPlayerCharacter);
+        if (AiCharacterCards != null)
+            foreach (var c in AiCharacterCards)
+                if (c) c.SetSelected(c.Index == selectedAiCharacter);
+        if (PlayerPreview) PlayerPreview.Show(selectedPlayerCharacter);
+        if (AiPreview) AiPreview.Show(selectedAiCharacter);
+    }
+
     private CanvasGroup Get(MenuScreen s)
     {
         switch (s)
@@ -171,6 +222,7 @@ public class MainMenu : MonoBehaviour
             case MenuScreen.Settings: return SettingsScreen;
             case MenuScreen.Quit: return QuitScreen;
             case MenuScreen.HowToPlay: return HowToPlayScreen;
+            case MenuScreen.Character: return CharacterScreen;
             default: return LoadingScreen;
         }
     }
@@ -185,6 +237,12 @@ public class MainMenu : MonoBehaviour
             case MenuScreen.Settings: first = SettingsFirst; break;
             case MenuScreen.Quit: first = QuitFirst; break;
             case MenuScreen.HowToPlay: first = HowToPlayFirst; break;
+            case MenuScreen.Character:
+                if (PlayerCharacterCards != null)
+                    foreach (var c in PlayerCharacterCards)
+                        if (c && c.Index == selectedPlayerCharacter) first = c.GetComponent<Selectable>();
+                if (!first) first = CharacterNextButton;
+                break;
             case MenuScreen.Difficulty:
                 if (Cards != null)
                     foreach (var c in Cards)
