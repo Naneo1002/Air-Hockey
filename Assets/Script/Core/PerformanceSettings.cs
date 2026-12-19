@@ -4,11 +4,11 @@ using UnityEngine;
 // (tidak perlu ditaruh di scene).
 // - VSync dimatikan: VSync menahan 1-3 frame sebelum tampil, sumber utama input lag mouse.
 //   Sebagai gantinya frame rate dibatasi ke refresh rate monitor agar GPU tidak bekerja 100%.
-// - Fisika 2D dijalankan 120x per detik (default Unity 50x): striker pemain, AI dan puck
-//   diperbarui tiap ~8 ms, bukan 20 ms, dan tumbukan puck cepat lebih akurat.
+// - Fisika 2D dijalankan 100x per detik (default Unity 50x): striker pemain, AI dan puck
+//   diperbarui tiap 10 ms, bukan 20 ms, dan tumbukan puck cepat lebih akurat.
 public static class PerformanceSettings
 {
-    public const float PhysicsHz = 120f;
+    public const float PhysicsHz = 100f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Apply()
