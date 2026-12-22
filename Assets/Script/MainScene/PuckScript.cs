@@ -128,7 +128,15 @@ public class PuckScript : MonoBehaviour
 
     public void CenterPuck()
     {
+        // Batalkan ResetPuck dari gol terakhir supaya tidak memindah puck lagi saat hitung mundur.
+        StopAllCoroutines();
+        WasGoal = false;
         rb.velocity = rb.position = Vector2.zero;
+        // Transform ikut dipindah: rb.position baru dipakai ke Transform setelah langkah fisika,
+        // padahal MatchCountdown langsung mematikan simulasi puck (simulated = false) saat REMATCH.
+        // Begitu simulasi hidup lagi, Unity memakai posisi Transform, sehingga puck kembali ke
+        // posisi lamanya (di dalam gawang).
+        transform.position = new Vector3(0f, 0f, transform.position.z);
         lastVelocity = Vector2.zero;
     }
 
