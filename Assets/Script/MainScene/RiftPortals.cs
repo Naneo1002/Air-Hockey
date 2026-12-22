@@ -76,8 +76,8 @@ public class RiftPortals : MonoBehaviour
     void Start()
     {
         puckRadius = WorldRadius(Puck);
-        playerFx = RiftPortalFx.Create(transform, "RiftPlayerSide", Radius, RiftColor, RimColor);
-        aiFx = RiftPortalFx.Create(transform, "RiftAiSide", Radius, RiftColor, RimColor);
+        playerFx = RiftPortalFx.Create(transform, "RiftPlayerSide", Radius, RiftColor, RimColor, false);
+        aiFx = RiftPortalFx.Create(transform, "RiftAiSide", Radius, RiftColor, RimColor, true);
         if (Score) lastHealthTotal = Score.PlayerHealth + Score.AiHealth;
         ResetRift();
     }
