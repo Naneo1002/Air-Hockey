@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Efek visual skill karakter, dibuat lewat kode (tanpa prefab / aset tambahan):
@@ -60,6 +61,19 @@ public static class SkillFx
             }
             return ringSprite;
         }
+    }
+
+    // Material untuk SpriteRenderer, satu per tekstur. Kalau beberapa sprite dengan tekstur berbeda
+    // memakai SpriteMaterial yang sama, URP menggambar semuanya dengan tekstur sprite yang pertama.
+    private static readonly Dictionary<Texture, Material> spriteMats = new Dictionary<Texture, Material>();
+    public static Material MaterialFor(Sprite sprite)
+    {
+        if (!spriteMats.TryGetValue(sprite.texture, out Material m) || !m)
+        {
+            m = new Material(SpriteMaterial) { name = "SkillFx " + sprite.texture.name, mainTexture = sprite.texture };
+            spriteMats[sprite.texture] = m;
+        }
+        return m;
     }
 
     // Material partikel dengan tekstur bulat lembut.
@@ -175,7 +189,7 @@ public class LightningBolt : MonoBehaviour
         f.transform.SetParent(go.transform, false);
         b.flash = f.AddComponent<SpriteRenderer>();
         b.flash.sprite = SkillFx.SoftSprite;
-        b.flash.sharedMaterial = SkillFx.SpriteMaterial;
+        b.flash.sharedMaterial = SkillFx.MaterialFor(b.flash.sprite);
         b.flash.color = new Color(color.r, color.g, color.b, 0.9f);
         b.flash.sortingLayerID = sorting.layer;
         b.flash.sortingOrder = order - 1;
@@ -396,7 +410,7 @@ public class IronFx : MonoBehaviour
         r.transform.SetParent(go.transform, false);
         f.ring = r.AddComponent<SpriteRenderer>();
         f.ring.sprite = SkillFx.RingSprite;
-        f.ring.sharedMaterial = SkillFx.SpriteMaterial;
+        f.ring.sharedMaterial = SkillFx.MaterialFor(f.ring.sprite);
         f.ring.sortingLayerID = target.sortingLayerID;
         f.ring.sortingOrder = target.sortingOrder + 1;
         Vector2 local = target.sprite ? (Vector2)target.sprite.bounds.size : Vector2.one;

@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 // Satu tombol untuk menyusun semua UI: Rift Hockey > Build All UI.
-// Urutan: font & sprite -> Main Menu -> HUD + layar VICTORY/DEFEAT + hitung mundur + skill karakter di scene main -> kembali ke Main Menu.
+// Urutan: font & sprite -> Main Menu -> HUD + layar VICTORY/DEFEAT + hitung mundur + skill karakter + portal rift di scene main -> kembali ke Main Menu.
 public static class RiftBuildAll
 {
     [MenuItem("Rift Hockey/Build All UI", false, 0)]
@@ -20,7 +20,8 @@ public static class RiftBuildAll
                 "- HUD pertandingan\n" +
                 "- Layar VICTORY / DEFEAT\n" +
                 "- Hitung mundur 3-2-1-GO! di awal pertandingan\n" +
-                "- Skill karakter (SHIFT) + indikator skill di HUD\n\n" +
+                "- Skill karakter (SHIFT) + indikator skill di HUD\n" +
+                "- Portal rift + hitung mundurnya di HUD\n\n" +
                 "Scene 'Main Menu' dan 'main' akan dibuka lalu disimpan. UI lama tidak dihapus, hanya dinonaktifkan (OLD_).\nLanjutkan?",
                 "Build", "Batal"))
             return;
@@ -41,11 +42,13 @@ public static class RiftBuildAll
             string result = RiftResultBuilder.BuildInScene(scene);
             string countdown = RiftCountdownBuilder.BuildInScene(scene);
             string skills = RiftSkillBuilder.BuildInScene(scene);
+            string rift = RiftPortalBuilder.BuildInScene(scene);
             log.AppendLine(hud);
             log.AppendLine(result);
             log.AppendLine(countdown);
             log.AppendLine(skills);
-            failed = hud.Contains("GAGAL") || result.Contains("GAGAL") || countdown.Contains("GAGAL") || skills.Contains("GAGAL");
+            log.AppendLine(rift);
+            failed = hud.Contains("GAGAL") || result.Contains("GAGAL") || countdown.Contains("GAGAL") || skills.Contains("GAGAL") || rift.Contains("GAGAL");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
 
